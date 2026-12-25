@@ -1,0 +1,561 @@
+<!doctype html>
+<!--
+        .-'''''''''-.
+      .'  .-.   .-.  '.        FaceFF 3D
+     /   ( ◕ ) ( ◕ )   \       made by Gamal Sheridan, in Cairo
+    |        .^.        |
+    |   ✿    '-'    ✿   |      "You opened View Source.
+     \    \_______/    /        That makes us friends now."  (づ｡◕‿‿◕｡)づ
+      '.             .'
+        '-.........-'
+-->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="author" content="Gamal Sheridan">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#e7d0da">
+<meta name="description" content="FaceFF 3D is a free add-on for Blender 5.0 that fits a 3D head to pictures of one person. Not released yet.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='15' fill='%23f3eef0'/%3E%3Ccircle cx='16' cy='16' r='8' fill='%234f8f8a'/%3E%3Ccircle cx='16' cy='16' r='3.6' fill='%23120c14'/%3E%3Ccircle cx='13' cy='13' r='1.6' fill='%23fff'/%3E%3C/svg%3E">
+<title>FaceFF 3D: from one picture to a moving person</title>
+<!-- ʕ•ᴥ•ʔ  THE MAKE-UP DEPARTMENT. Everything inside "style" is how things LOOK.
+     Nothing in here does anything. It just sits there being pretty. Like a model. A 3D one. -->
+<style>
+  :root { --ink: #2c1f38; --paper: #fbf3ee; --red: #c7342b;
+    --serif: "Iowan Old Style", "Palatino Linotype", Palatino, "Book Antiqua", Georgia, serif;
+    --sans: -apple-system, BlinkMacSystemFont, "SF Pro Text", "SF Pro Display", "Segoe UI Variable Text", "Segoe UI", system-ui, Roboto, sans-serif;
+    --spring: cubic-bezier(.32,.72,0,1);
+    --top: env(safe-area-inset-top, 0px); --bottom: env(safe-area-inset-bottom, 0px);
+    --left: env(safe-area-inset-left, 0px); --right: env(safe-area-inset-right, 0px); }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html, body { height: 100%; overflow: hidden; background: #c9a9c2; color: var(--ink); font: 15px/1.5 var(--sans); -webkit-text-size-adjust: 100%; text-size-adjust: 100%; -webkit-font-smoothing: antialiased; }
+  body { -webkit-tap-highlight-color: transparent; overscroll-behavior: none; }
+  #scene { position: fixed; inset: 0; width: 100%; height: 100%; display: block; touch-action: none; }
+  button { font: inherit; color: inherit; cursor: pointer; background: none; border: 0; touch-action: manipulation; -webkit-user-select: none; user-select: none; }
+  :focus-visible { outline: 2px solid currentColor; outline-offset: 3px; }
+  [hidden] { display: none !important; }
+
+  /* (⌐■_■)  Gamal's top bar. Logo on the left, tabs on the right, drama nowhere. */
+  /* ------------------------------------------------ the bar on top */
+  header { position: fixed; z-index: 3; top: 0; left: 0; right: 0; display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px 16px;
+    padding: calc(14px + var(--top)) calc(24px + var(--right)) 12px calc(24px + var(--left)); pointer-events: none; transition: color .5s, opacity .7s; }
+  header::before { content: ""; position: absolute; z-index: -1; inset: 0 0 -22px 0; background: linear-gradient(rgba(255,242,244,.6), rgba(255,242,244,0)); }
+  .logo { display: flex; align-items: center; font: 700 54px/1 var(--serif); pointer-events: auto; border-radius: 12px; }
+  /* the wordmark is drawn from the same outlines as the big one in the opening, so the hand-over is exact */
+  #mark { position: relative; display: block; line-height: 0; }
+  #mark svg { display: block; overflow: visible; }
+  #eye { position: absolute; display: block; border-radius: 50%; filter: drop-shadow(0 2px 5px rgba(40,20,55,.4)); transition: transform .35s var(--spring); }
+  .logo:hover #eye { transform: scale(1.08); }
+  #eye.flip { animation: hop .8s var(--spring); }
+  @keyframes hop { 28% { transform: translateY(-.14em) scale(1.2); } 62% { transform: translateY(.03em) scale(.94); } }
+
+  /* a segmented control, frosted like Apple's */
+  #tabs { position: relative; display: flex; padding: 4px; border-radius: 99px; pointer-events: auto; isolation: isolate;
+    background: rgba(255,250,252,.46); -webkit-backdrop-filter: blur(24px) saturate(180%); backdrop-filter: blur(24px) saturate(180%);
+    box-shadow: inset 0 0 0 .5px rgba(255,255,255,.75), 0 1px 2px rgba(50,25,70,.08), 0 10px 30px rgba(60,30,80,.16); }
+  #tabs button { position: relative; z-index: 1; font: 500 13.5px/1 var(--sans); letter-spacing: -.006em; padding: 0 17px; height: 36px; border-radius: 99px; white-space: nowrap; color: rgba(36,22,48,.82); transition: color .3s, background .25s, transform .2s var(--spring); }
+  #tabs button:hover { color: #1c1026; background: rgba(255,255,255,.42); }
+  #tabs button:active { transform: scale(.95); }
+  #tabs button[aria-selected="true"] { color: #1c1026; background: none; font-weight: 600; }
+  #thumb { position: absolute; z-index: 0; top: 4px; left: 0; height: 36px; width: 0; border-radius: 99px; background: rgba(255,255,255,.95); box-shadow: 0 1px 1px rgba(0,0,0,.06), 0 3px 10px rgba(30,10,50,.2); opacity: 0; transition: transform .45s var(--spring), width .45s var(--spring), opacity .25s; }
+  body.in-site #thumb { opacity: 1; }
+
+  /* ------------------------------------------------ the words on the walk: low and out of the way */
+  #scrim { position: fixed; left: 0; right: 0; bottom: 0; height: 30vh; pointer-events: none; background: linear-gradient(rgba(38,22,58,0), rgba(38,22,58,.68)); }
+  .fade { opacity: 0; visibility: hidden; transform: translateY(8px); transition: opacity .7s, transform .7s, visibility .7s; }
+  .fade.on { opacity: 1; visibility: visible; transform: none; }
+  #scrim.fade { transform: none; }
+  #caption { position: fixed; left: calc(28px + var(--left)); bottom: calc(30px + var(--bottom)); width: min(330px, 80vw); color: #fff; text-shadow: 0 1px 12px rgba(35,15,50,.75); pointer-events: none; }
+  #num { font-size: 10.5px; letter-spacing: .22em; text-transform: uppercase; opacity: .85; }
+  #caption h2 { font: italic 400 27px/1.15 var(--serif); margin: 2px 0 4px; }
+  #line { font-size: 13.5px; line-height: 1.45; }
+  #saves { margin-top: 5px; font: italic 12.5px var(--serif); opacity: .75; }
+  #intro { position: fixed; left: 0; right: 0; bottom: calc(64px + var(--bottom)); text-align: center; pointer-events: none; }
+  #intro h1 { font: italic 400 clamp(21px, 2.3vw, 31px)/1.2 var(--serif); color: #fff; text-shadow: 0 2px 18px rgba(50,25,70,.7); margin-bottom: 12px; }
+  #intro .row { pointer-events: auto; }
+  #intro .hint { margin-top: 9px; font-size: 11.5px; color: #fff; opacity: .82; text-shadow: 0 1px 8px rgba(40,20,60,.9); }
+  .row { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; }
+  .pill { border: 1px solid rgba(255,255,255,.75); border-radius: 99px; min-height: 36px; padding: 6px 18px; font-size: 13.5px; color: #fff; background: rgba(48,28,66,.28); transition: background .2s, color .2s, transform .2s var(--spring); }
+  .pill:hover, .pill.light { background: rgba(255,250,247,.95); color: var(--ink); }
+  .pill:active { transform: scale(.96); }
+
+  #dots { position: fixed; left: 50%; bottom: calc(24px + var(--bottom)); transform: translateX(-50%); display: flex; gap: 2px; }
+  .dot { width: 26px; height: 24px; position: relative; transition: width .35s; }
+  .dot::before { content: ""; position: absolute; left: 3px; right: 3px; top: 11px; height: 2px; border-radius: 2px; background: rgba(255,255,255,.55); box-shadow: 0 0 6px rgba(40,20,60,.5); }
+  .dot.now { width: 46px; }
+  .dot.now::before { background: #fff; height: 3px; }
+  #controls { position: fixed; right: calc(20px + var(--right)); bottom: calc(20px + var(--bottom)); display: flex; gap: 2px; color: #fff; text-shadow: 0 1px 8px rgba(35,15,50,.8); }
+  #controls button { padding: 6px 9px; font-size: 12.5px; opacity: .88; border-radius: 99px; }
+  #controls button:hover { opacity: 1; background: rgba(255,255,255,.16); }
+  #controls #skip { border: 1px solid rgba(255,255,255,.65); padding: 5px 13px; margin-left: 6px; opacity: 1; }
+  body.at-intro #skip { display: none; }
+  body.at-home :is(#dots, #controls) { opacity: 0; visibility: hidden; pointer-events: none; }      /* home waits, with its two ways on */
+  #scene { touch-action: none; }
+  #note { position: fixed; left: 50%; bottom: calc(6px + var(--bottom)); transform: translateX(-50%); font-size: 10px; color: #fff; opacity: .72; text-shadow: 0 1px 6px rgba(40,20,60,.9); white-space: nowrap; }
+  body.wiping :is(#caption, #intro, #dots, #controls, #note, #scrim) { opacity: 0; visibility: hidden; transition: none; }   /* they come after the ripple */
+  body.diving :is(#caption, #intro, #dots, #controls, #note, #scrim, #tabs) { opacity: 0; visibility: hidden; pointer-events: none; transition: opacity .3s, visibility .3s; }
+
+  /* ------------------------------------------------ the page under the water */
+  #site { position: fixed; z-index: 2; inset: 0; overflow-y: auto; overflow-x: hidden; -webkit-overflow-scrolling: touch; overscroll-behavior: contain; color: #f7f0f8; opacity: 0; visibility: hidden; transition: opacity .9s, visibility .9s; }
+  body.in-site #site { opacity: 1; visibility: visible; }
+  body.arriving #tabs { opacity: 0; }
+  #tabs { transition: opacity .4s; }
+
+  #site.wiping { opacity: 1; visibility: visible; transition: none; pointer-events: none; }
+  body.in-site:not(.arriving) header { color: #fbf6fc; right: var(--bar, 0px); }
+  body.in-site:not(.arriving) header::before { inset: 0 0 -14px 0; background: linear-gradient(rgba(24,16,46,.92) 45%, rgba(24,16,46,.7) 75%, rgba(24,16,46,0)); }
+  body.in-site:not(.arriving) #tabs { background: rgba(255,255,255,.13); box-shadow: inset 0 0 0 .5px rgba(255,255,255,.24), 0 10px 30px rgba(0,0,0,.25); }
+  body.in-site:not(.arriving) #tabs button { color: rgba(255,255,255,.86); }
+  body.in-site:not(.arriving) #tabs button:hover { color: #fff; background: rgba(255,255,255,.1); }
+  body.in-site:not(.arriving) #tabs button[aria-selected="true"] { color: #1c1026; background: none; }
+  body.in-site :is(#caption, #intro, #dots, #controls, #note, #scrim) { display: none; }
+
+  .page { width: 100%; max-width: 920px; margin: 0 auto; padding: calc(96px + var(--top)) calc(24px + var(--right)) calc(56px + var(--bottom)) calc(24px + var(--left)); }
+  .page h1 { font: 700 clamp(34px, 5.6vw, 58px)/1.06 var(--sans); letter-spacing: -.025em; margin-bottom: 16px; text-wrap: balance; }
+  .page h2 { font: 600 clamp(22px, 3vw, 28px)/1.2 var(--sans); letter-spacing: -.015em; margin: 56px 0 18px; }
+  .page h3 { font: 600 17px/1.3 var(--sans); letter-spacing: -.008em; }
+  .lead { font-size: clamp(17px, 2vw, 20px); line-height: 1.5; max-width: 60ch; color: rgba(247,240,248,.9); }
+  .soft { opacity: .72; font-size: 13.5px; }
+  .chip { display: inline-flex; align-items: center; gap: 8px; margin-bottom: 18px; padding: 6px 13px 6px 11px; border-radius: 99px; font-size: 12.5px; font-weight: 500; background: rgba(255,255,255,.11); box-shadow: inset 0 0 0 .5px rgba(255,255,255,.22); }
+  .chip::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: #ffc76b; box-shadow: 0 0 8px #ffc76b; }
+  .actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 24px; }
+  .btn { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; padding: 0 22px; border-radius: 99px; font-weight: 600; font-size: 15px; background: rgba(255,255,255,.13); box-shadow: inset 0 0 0 .5px rgba(255,255,255,.3); transition: background .2s, transform .2s var(--spring); }
+  .btn:hover { background: rgba(255,255,255,.22); }
+  .btn:active { transform: scale(.96); }
+  .btn.main { background: #fff; color: #241633; box-shadow: none; }
+  .btn.main:hover { background: #f4e8f4; }
+  .btn[disabled] { opacity: .55; cursor: not-allowed; transform: none; }
+  .btn[disabled]:hover { background: rgba(255,255,255,.13); }
+  .card { padding: 20px; border-radius: 22px; background: rgba(255,255,255,.085); -webkit-backdrop-filter: blur(18px) saturate(150%); backdrop-filter: blur(18px) saturate(150%); box-shadow: inset 0 0 0 .5px rgba(255,255,255,.2), 0 16px 40px rgba(10,4,26,.2); }
+  .grid { list-style: none; display: grid; gap: 14px; grid-template-columns: repeat(auto-fit, minmax(min(100%, 250px), 1fr)); }
+  #steps { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  #steps li { display: flex; flex-direction: column; align-items: flex-start; }
+  #steps .n { display: grid; place-items: center; width: 28px; height: 28px; margin-bottom: 12px; border-radius: 50%; font-size: 13px; font-weight: 600; background: rgba(255,255,255,.16); }
+  #steps p { margin-top: 4px; color: rgba(247,240,248,.88); }
+  #steps small { display: block; font-size: 13px; opacity: .66; margin-top: 6px; }
+  .more { margin-top: auto; padding-top: 12px; font-size: 13.5px; font-weight: 500; color: #ffd9ec; min-height: 36px; }
+  .more:hover { text-decoration: underline; text-underline-offset: 4px; }
+  .pics { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; width: 100%; margin-top: 14px; }
+  .pics i { aspect-ratio: 1; border-radius: 8px; background-size: 400% 200%; }
+  .card p + p { margin-top: 8px; }
+  .checks { list-style: none; display: grid; gap: 2px; }
+  .checks li { display: grid; grid-template-columns: 26px 1fr; gap: 10px; padding: 13px 0; border-top: .5px solid rgba(255,255,255,.16); }
+  .checks li:first-child { border-top: 0; }
+  .checks li::before { content: "✓"; display: grid; place-items: center; width: 24px; height: 24px; border-radius: 50%; font-size: 13px; background: rgba(140,230,180,.22); }
+  .checks.numbered { counter-reset: n; }
+  .checks.numbered li::before { counter-increment: n; content: counter(n); background: rgba(255,255,255,.16); font-weight: 600; }
+  .page a { color: #ffd9ec; }
+  kbd { display: inline-block; min-width: 24px; padding: 1px 7px; border-radius: 6px; font: 12px var(--sans); text-align: center; background: rgba(255,255,255,.14); box-shadow: inset 0 -1px 0 rgba(255,255,255,.25); }
+  .notice { margin: 24px 0 0; padding: 14px 18px; border-radius: 16px; background: rgba(255,199,107,.16); box-shadow: inset 0 0 0 .5px rgba(255,199,107,.5); }
+  .empty { text-align: center; padding: 56px 24px; }
+  #sec-research .grid { margin-top: 24px; }
+  .empty svg { width: 46px; height: 46px; margin-bottom: 14px; opacity: .85; fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
+  .empty p { max-width: 46ch; margin: 8px auto 0; color: rgba(247,240,248,.82); }
+  .empty .actions { justify-content: center; }
+  details { border-top: .5px solid rgba(255,255,255,.18); }
+  details:first-of-type { border-top: 0; }
+  summary { display: flex; justify-content: space-between; align-items: center; gap: 14px; min-height: 52px; padding: 8px 0; font-weight: 600; cursor: pointer; list-style: none; }
+  summary::-webkit-details-marker { display: none; }
+  summary::after { content: "+"; font-size: 22px; font-weight: 400; opacity: .7; transition: transform .25s var(--spring); }
+  details[open] summary::after { transform: rotate(45deg); }
+  details p { padding: 0 34px 16px 0; color: rgba(247,240,248,.85); }
+  dl { display: grid; grid-template-columns: max-content 1fr; gap: 10px 18px; align-items: baseline; }
+  dd { color: rgba(247,240,248,.85); }
+  footer { margin-top: 64px; padding-top: 22px; border-top: .5px solid rgba(255,255,255,.18); font-size: 12.5px; color: rgba(247,240,248,.66); }
+  .back { display: inline-flex; align-items: center; min-height: 44px; margin: 0 0 6px -2px; font-size: 14px; font-weight: 500; color: #ffd9ec; border-radius: 10px; }
+  .back:hover { text-decoration: underline; text-underline-offset: 4px; }
+  footer .back { margin-top: 8px; }
+
+  /* ------------------------------------------------ words arrive out of a soft blur, one after another */
+  @keyframes settle { from { opacity: 0; translate: 0 16px; filter: blur(10px); } }
+  @keyframes drift { from { opacity: 0; translate: 0 16px; } }
+  .fade { filter: blur(7px); transition: opacity .9s, transform .9s cubic-bezier(.2,.6,.2,1), filter .9s, visibility .9s; }
+  .fade.on { filter: none; }
+  #scrim.fade { filter: none; transition: opacity 1.8s, visibility 1.8s; }
+  body.landing #intro > * { animation: settle 1.4s cubic-bezier(.2,.6,.2,1) .2s backwards; }
+  body.landing #intro > .row { animation-delay: .55s; }
+  body.landing #intro > .hint { animation-delay: .9s; }
+  body.landing #tabs { animation: drift 1.2s cubic-bezier(.2,.6,.2,1) .15s backwards; }
+  body.landing :is(#dots, #controls, #note) { animation: drift 1.4s cubic-bezier(.2,.6,.2,1) 1s backwards; }
+  #caption.say > * { animation: settle 1s cubic-bezier(.2,.6,.2,1) backwards; }
+  #caption.say > :nth-child(2) { animation-delay: .1s; } #caption.say > :nth-child(3) { animation-delay: .2s; } #caption.say > :nth-child(4) { animation-delay: .3s; }
+  .panel > * { animation: drift .9s cubic-bezier(.2,.6,.2,1) backwards; }
+  .panel > :is(h1, h2, p, .chip, blockquote) { animation-name: settle; }
+  .panel > :nth-child(2) { animation-delay: .07s; } .panel > :nth-child(3) { animation-delay: .14s; } .panel > :nth-child(4) { animation-delay: .21s; }
+  .panel > :nth-child(5) { animation-delay: .28s; } .panel > :nth-child(n+6) { animation-delay: .35s; }
+
+  /* ------------------------------------------------ what it is for: a small live picture for each use */
+  .uses { grid-template-columns: repeat(2, minmax(0, 1fr)); margin-top: 30px; }
+  .use { padding: 8px; }
+  .use video { display: block; width: 100%; height: auto; aspect-ratio: 4 / 3; object-fit: cover; border-radius: 15px; background: rgba(255,255,255,.06); }
+  .use > div { padding: 14px 12px 10px; }
+  .use h3 { font-size: 19px; margin-bottom: 6px; }
+  .use p:not(.over) { color: rgba(247,240,248,.86); }
+  .use.feature { grid-column: 1 / -1; display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); align-items: center; gap: 8px; }
+  .use.feature > div { padding: 14px 20px; }
+  .use.feature h3 { font: 600 clamp(22px, 2.6vw, 28px)/1.2 var(--sans); margin-bottom: 10px; }
+  .after { margin-top: 16px; max-width: 70ch; }
+  #sec-uses h2 + .grid h3 { margin-bottom: 6px; }
+  @media (max-width: 640px) { .uses, .use.feature { grid-template-columns: minmax(0, 1fr); } .use.feature > div { padding: 14px 12px 10px; } }
+
+  /* ------------------------------------------------ the creator */
+  .maker { display: flex; flex-wrap: wrap; align-items: center; gap: 24px 36px; }
+  .maker > div { flex: 1 1 320px; }
+  .portrait { width: clamp(150px, 26vw, 230px); height: auto; aspect-ratio: 1; border-radius: 50%; object-fit: cover; clip-path: circle(49.6%); filter: drop-shadow(0 18px 40px rgba(10,4,26,.45)); }
+  .over { font-size: 12px; letter-spacing: .22em; text-transform: uppercase; opacity: .7; margin-bottom: 6px; }
+  .story { max-width: 62ch; font-size: clamp(16px, 1.7vw, 18px); line-height: 1.65; color: rgba(247,240,248,.9); }
+  .story + .story, .tally + .story { margin-top: 16px; }
+  .pull { margin: 48px 0 0; font: italic 400 clamp(26px, 4vw, 40px)/1.2 var(--serif); color: #ffd9ec; max-width: 18ch; }
+  .tally { list-style: none; display: grid; gap: 14px; grid-template-columns: repeat(auto-fit, minmax(min(100%, 200px), 1fr)); margin: 22px 0 18px; }
+  .tally b { display: block; font: 700 clamp(34px, 5vw, 48px)/1 var(--serif); margin-bottom: 8px; }
+  .tally span { font-size: 13.5px; opacity: .78; }
+  .actions a.btn { text-decoration: none; }
+  .actions a.btn:not(.main) { color: inherit; }
+  .page .actions a.btn.main { color: #241633; }
+
+  /* ------------------------------------------------ the opening: only the water and the wordmark being made */
+  body.intro header { opacity: 0; }
+  body.intro header * { pointer-events: none; visibility: hidden; }
+  body.intro :is(#caption, #intro, #dots, #controls, #note, #scrim) { opacity: 0; visibility: hidden; transition: none; }
+  /* the first half second, behind the veil: paint the bar and the buttons once, too faint to see, so their glass is ready */
+  body.intro.warming header, body.intro.warming :is(#intro, #dots, #controls, #note, #scrim) { opacity: .01; visibility: visible; }
+  body.intro.warming header * { visibility: visible; }
+  body.intro.warming :is(#intro, #controls, #dots) * { pointer-events: none; }
+  body.landing header { transition: color .5s, opacity .45s; }
+
+  /* a ring that follows the pointer, a little behind */
+
+  /* loading: nothing but the colour the opening starts from, and a ripple that pulses until the water takes over */
+  #loading { position: fixed; z-index: 5; inset: 0; background: #e7d0da; transition: opacity 1.1s ease, visibility 1.1s; }
+  #loading .ripple { position: absolute; left: 50%; top: 50%; width: 0; height: 0; transition: transform 1.1s cubic-bezier(.3,.1,.2,1); }
+  #loading i { position: absolute; left: -32vmin; top: -32vmin; width: 64vmin; height: 64vmin; border-radius: 50%; opacity: 0; will-change: transform, opacity; animation: ring 1.5s cubic-bezier(.2,.5,.35,1) infinite;
+    background: radial-gradient(closest-side, transparent 78%, rgba(255,255,255,.55) 88%, rgba(160,120,170,.28) 94%, transparent 100%); }
+  #loading i:nth-child(2) { animation-delay: .5s; } #loading i:nth-child(3) { animation-delay: 1s; }
+  @keyframes ring { 0% { transform: scale(.04); opacity: 0; } 14% { opacity: 1; } 100% { transform: scale(1); opacity: 0; } }
+  #loading p { position: absolute; left: 0; right: 0; bottom: 32px; padding: 0 24px; text-align: center; font: 14px var(--sans); }
+  /* as it leaves, the rings lie down on the water where the wordmark will stand */
+  body.ready #loading .ripple { transform: translateY(12vh) scale(1.5, .42); }
+  body.ready #loading, body.no-gl #loading { opacity: 0; visibility: hidden; pointer-events: none; }
+  /* without the 3D walk: a plain dark page, and no buttons that would lead to it */
+  body.no-gl { background: linear-gradient(#171030, #3a2a5c); }
+  body.no-gl :is(#scene, #caption, #intro, #dots, #controls, #note, #scrim, [data-walk], .more, .back) { display: none; }
+  body.instant *, body.instant *::before { transition: none !important; animation: none !important; }
+
+  /* (ง •̀_•́)ง  BOSS FIGHT: small screens. "@media" means "only if the screen is this shape".
+     Everything below is the same site, sucking in its stomach to fit your phone. */
+  /* ------------------------------------------------ tablets upright and phones */
+  @media (max-width: 900px) {
+    header { padding: calc(10px + var(--top)) calc(16px + var(--right)) 8px calc(16px + var(--left)); }
+    .logo { font-size: 42px; }
+    #tabs button { padding: 0 12px; font-size: 13px; }
+    #scrim { height: 40vh; }
+    #caption { left: calc(18px + var(--left)); bottom: calc(108px + var(--bottom)); width: min(460px, calc(100vw - 36px)); }
+    #caption h2 { font-size: 23px; }
+    #saves { display: none; }
+    #intro { bottom: calc(116px + var(--bottom)); padding: 0 14px; }
+    #dots { bottom: calc(80px + var(--bottom)); }
+    .dot { width: 22px; }
+    .dot.now { width: 38px; }
+    #controls { left: 50%; right: auto; bottom: calc(38px + var(--bottom)); transform: translateX(-50%); white-space: nowrap; }
+    #note { white-space: normal; width: 96vw; text-align: center; bottom: calc(4px + var(--bottom)); }
+  }
+  /* the tabs no longer fit beside the logo: they take a line of their own, all of them */
+  @media (max-width: 980px) {
+    header { justify-content: center; padding-right: calc(16px + var(--right)); }
+    #tabs { width: 100%; max-width: 520px; justify-content: space-between; }
+    #tabs button { flex: 1 1 auto; padding: 0 4px; height: 40px; }
+    #thumb { height: 40px; }
+    .page { padding-top: calc(122px + var(--top)); }
+    #steps { grid-template-columns: minmax(0, 1fr); }
+  }
+  #tabs .short { display: none; }
+  @media (max-width: 480px) { #tabs .long { display: none; } #tabs .short { display: inline; } }
+  @media (max-width: 400px) {
+    .logo { font-size: 38px; }
+    #tabs button { font-size: 12px; letter-spacing: -.015em; }
+    .page { padding-left: calc(16px + var(--left)); padding-right: calc(16px + var(--right)); }
+    #controls button { padding: 6px 6px; font-size: 12px; }
+    #controls #skip { padding: 5px 9px; margin-left: 2px; }
+    #intro .hint { display: none; }
+  }
+  @media (max-width: 340px) { #tabs button { font-size: 10.5px; } #controls button { font-size: 11px; padding: 6px 4px; } }
+  /* fingers need room */
+  @media (pointer: coarse) { #controls button { min-height: 40px; } .dot { height: 34px; margin: -5px 0; } .dot::before { top: 16px; } .more { min-height: 44px; } }
+  /* a phone on its side */
+  @media (max-height: 500px) and (orientation: landscape) {
+    header { flex-wrap: nowrap; justify-content: space-between; padding-top: calc(6px + var(--top)); padding-right: calc(16px + var(--right)); }
+    .logo { font-size: 30px; }
+    #tabs { width: auto; }
+    #tabs button { flex: 0 0 auto; height: 32px; padding: 0 10px; font-size: 12px; }
+    #thumb { height: 32px; }
+    #scrim { height: 62vh; }
+    #caption { bottom: calc(46px + var(--bottom)); left: calc(20px + var(--left)); width: min(300px, 44vw); }
+    #caption h2 { font-size: 20px; }
+    #line { font-size: 12.5px; }
+    #saves { display: none; }
+    #intro { bottom: calc(52px + var(--bottom)); }
+    #intro h1 { font-size: 20px; margin-bottom: 8px; }
+    #intro .hint { display: none; }
+    #dots { bottom: calc(18px + var(--bottom)); left: calc(20px + var(--left)); transform: none; }
+    .dot { width: 18px; }
+    .dot.now { width: 30px; }
+    #controls { left: auto; right: calc(14px + var(--right)); transform: none; bottom: calc(14px + var(--bottom)); }
+    #controls button { min-height: 32px; }
+    #note { left: auto; right: calc(14px + var(--right)); transform: none; width: auto; white-space: nowrap; bottom: calc(1px + var(--bottom)); font-size: 9px; }
+    .page { padding-top: calc(54px + var(--top)); }
+  }
+  @media (prefers-reduced-motion: reduce) { .panel > *, #eye.flip, #caption.say > *, body.landing #intro > *, body.landing :is(#tabs, #dots, #controls, #note) { animation: none; } #thumb, .fade { transition: none; filter: none; } #loading i { animation: none; } body.ready #loading .ripple { transform: none; } }
+</style>
+</head>
+<body class="intro">
+<!-- (☉_☉)  THE BIG EMPTY RECTANGLE. A canvas is a blank board that JavaScript paints on.
+     The whole 3D world happens in this one lonely tag. Delete it and you own a very elegant nothing. -->
+<canvas id="scene" aria-label="A flooded ring of eight arches. Each arch holds one step from a picture to a moving 3D person."></canvas>
+<div id="scrim" class="fade"></div>
+
+<!-- ┬─┬ノ( º _ ºノ)  THE HEADER. The eye in the logo is its own tiny canvas (id="eye"), painted by ui.js.
+     Yes, the logo watches you. No, we will not be taking questions. -->
+<header>
+  <button class="logo" id="home" aria-label="FaceFF 3D. Back to the wheel" title="Back to the wheel"><span id="mark"><canvas id="eye" width="72" height="72"></canvas></span></button>
+  <nav id="tabs" role="tablist" aria-label="Sections">
+    <span id="thumb" aria-hidden="true"></span>
+    <button role="tab" id="tab-how" aria-controls="sec-how" aria-selected="false" data-go="how" data-face="smile">How<span class="long"> it works</span></button>
+    <button role="tab" id="tab-uses" aria-controls="sec-uses" aria-selected="false" data-go="uses" data-face="brow">Uses</button>
+    <button role="tab" id="tab-install" aria-controls="sec-install" aria-selected="false" data-go="install" data-face="smile">Install</button>
+    <button role="tab" id="tab-research" aria-controls="sec-research" aria-selected="false" data-go="research" data-face="brow" data-title="Case study &amp; research"><span class="long">Case study &amp; research</span><span class="short">Research</span></button>
+    <button role="tab" id="tab-help" aria-controls="sec-help" aria-selected="false" data-go="help" data-face="smile">Help</button>
+    <button role="tab" id="tab-creator" aria-controls="sec-creator" aria-selected="false" data-go="creator" data-face="smile">Creator</button>
+  </nav>
+</header>
+
+<div id="intro" class="fade">
+  <h1>One picture. Someone looks back.</h1>
+  <div class="row">
+    <button class="pill light" id="watch" data-face="smile">Watch how it works</button>
+    <button class="pill" id="enter" data-face="brow">Enter the site</button>
+  </div>
+  <p class="hint">Click anywhere to begin. The eye brings you back here.</p>
+</div>
+
+<article id="caption" class="fade" aria-live="polite">
+  <div id="num"></div>
+  <h2 id="title"></h2>
+  <p id="line"></p>
+  <p id="saves"></p>
+</article>
+
+<div id="dots" aria-label="The eight steps"></div>
+<div id="controls">
+  <button id="prev">Back</button>
+  <button id="play">Pause</button>
+  <button id="next">Next</button>
+  <button id="wheel">Whole wheel</button>
+  <button id="skip">Enter the site</button>
+</div>
+
+<!-- ( ˘▽˘)っ♨  THE PAGES. Six "pages" that are secretly ONE page. Each "section" is a tab
+     and only one is shown at a time; the rest wait behind "hidden". ui.js does the swapping. -->
+<main id="site" aria-hidden="true">
+  <div class="page">
+    <button id="surface" class="back">‹ Back to the wheel</button>
+    <div id="banner" class="notice" role="alert" hidden></div>
+
+    <section class="panel" id="sec-how" role="tabpanel" aria-labelledby="tab-how" hidden>
+      <span class="chip">Preview. Not released yet</span>
+      <h1>A face from pictures.</h1>
+      <p class="lead">FaceFF 3D is a free add-on for Blender 5.0. It bends a ready-made 3D head until it matches pictures of one person, paints the skin from those pictures, and gets the result ready to animate.</p>
+      <div class="actions">
+        <button class="btn main" data-walk>Watch it in 3D</button>
+        <button class="btn" data-go="uses">What you can make</button>
+        <button class="btn" data-go="install">What you need</button>
+        <button class="btn" data-go="creator">Meet the creator</button>
+      </div>
+      <h2>Eight steps</h2>
+      <ol id="steps" class="grid"></ol>
+      <h2>Know this first</h2>
+      <ul class="grid">
+        <li class="card"><h3>One photo has no depth</h3><p>The side of the head is a guess until you add a side picture or pins.</p></li>
+        <li class="card"><h3>More AI views is not more likeness</h3><p>In our test on made-up faces, adding them did not clearly beat one good front picture.</p></li>
+        <li class="card"><h3>Ask first</h3><p>Use pictures of people who agreed to it, and check the result against the real person.</p></li>
+      </ul>
+      <h2>A head start, not the finished job</h2>
+      <div class="card">
+        <p>FaceFF 3D is not meant to do the whole job. It is there to speed up an artist’s work. You get a ready-made canvas: a head fitted to your pictures, with its skin painted and set up to animate. Then it is yours to edit, sculpt and carry on with however you like.</p>
+      </div>
+    </section>
+
+    <section class="panel" id="sec-uses" role="tabpanel" aria-labelledby="tab-uses" hidden>
+      <span class="chip">Preview. Not released yet</span>
+      <h1>What will you make?</h1>
+      <p class="lead">One or a few pictures of a person, and you have a head you can work with: fitted, painted and ready to move. Here is where that helps.</p>
+      <ul class="grid uses">
+        <li class="card use feature">
+          <video muted loop playsinline preload="none" width="640" height="480" poster="assets/uses/artists.jpg" data-src="assets/uses/artists.mp4" aria-label="A head shown half as bare mesh and half with painted skin, while a line sweeps between them"></video>
+          <div><p class="over">Character artists</p><h3>Start from a likeness, not a blank shape.</h3><p>FaceFF 3D hands you a head already bent to your pictures, with the skin painted on. Your time goes into sculpting the character, not into blocking out a skull.</p></div>
+        </li>
+        <li class="card use">
+          <video muted loop playsinline preload="none" width="640" height="480" poster="assets/uses/games.jpg" data-src="assets/uses/games.mp4" aria-label="The example character walking, with a game controller floating beside them"></video>
+          <div><p class="over">Game makers</p><h3>Put a real friend in your game.</h3><p>With their permission, turn someone you know into a character. Export for Godot or Unreal, or as FBX, glTF or OBJ.</p></div>
+        </li>
+        <li class="card use">
+          <video muted loop playsinline preload="none" width="640" height="480" poster="assets/uses/film.jpg" data-src="assets/uses/film.mp4" aria-label="The example character standing in front of a film camera"></video>
+          <div><p class="over">Short films and previs</p><h3>Cast a stand-in before the shoot.</h3><p>Block a scene with a likeness of your actor and try lenses and angles before anyone is on set.</p></div>
+        </li>
+        <li class="card use">
+          <video muted loop playsinline preload="none" width="640" height="480" poster="assets/uses/animation.jpg" data-src="assets/uses/animation.mp4" aria-label="A head smiling, blinking and raising its brows, with control points on the face"></video>
+          <div><p class="over">Animation students</p><h3>Practise on a face that answers.</h3><p>Expression shapes come with the head, ready to keyframe: brows, blink, smile, jaw.</p></div>
+        </li>
+        <li class="card use">
+          <video muted loop playsinline preload="none" width="640" height="480" poster="assets/uses/avatars.jpg" data-src="assets/uses/avatars.mp4" aria-label="The example character waving in a live video frame"></video>
+          <div><p class="over">Streamers and VR</p><h3>A starting head for your avatar.</h3><p>Make a character that looks like you. We have not tried it inside streaming or VR apps yet, so expect some setting up.</p></div>
+        </li>
+        <li class="card use">
+          <video muted loop playsinline preload="none" width="640" height="480" poster="assets/uses/original.jpg" data-src="assets/uses/original.mp4" aria-label="Three reference pictures gathering together and becoming a head"></video>
+          <div><p class="over">Writers and concept artists</p><h3>Meet someone who never existed.</h3><p>Start from realistic AI-made or concept pictures of an invented person. Keep the pictures consistent, because any drift between them shows in the head.</p></div>
+        </li>
+        <li class="card use">
+          <video muted loop playsinline preload="none" width="640" height="480" poster="assets/uses/teams.jpg" data-src="assets/uses/teams.mp4" aria-label="Three different heads turning on their stands"></video>
+          <div><p class="over">Studios and teams</p><h3>A whole cast in one run.</h3><p>A batch command fits one person after another, so a list of characters does not mean a list of afternoons.</p></div>
+        </li>
+      </ul>
+      <p class="soft after">These scenes are illustrations made in Blender with our example character, finished by hand. FaceFF 3D makes the head: the bodies, clothes and props were made separately.</p>
+      <h2>Is it for you?</h2>
+      <ul class="grid">
+        <li class="card"><h3>Yes, if</h3><p>you want a head start on a likeness, you use Blender on Windows, and you are happy to finish the work by hand.</p></li>
+        <li class="card"><h3>Not yet, if</h3><p>you need a scan-accurate head, a whole dressed body from pictures, or something that runs on a Mac or a phone.</p></li>
+        <li class="card"><h3>What it costs</h3><p>Nothing. FaceFF 3D is free and open source, under the GPL-3.0 licence.</p></li>
+      </ul>
+      <div class="actions">
+        <button class="btn main" data-go="install">Get ready to install</button>
+        <button class="btn" data-walk>Watch it in 3D</button>
+      </div>
+    </section>
+
+    <section class="panel" id="sec-install" role="tabpanel" aria-labelledby="tab-install" hidden>
+      <h1>Install FaceFF 3D.</h1>
+      <p class="lead">One double-click installer for Windows. FaceFF 3D is free, under the GPL-3.0 licence.</p>
+      <div class="notice" id="device" hidden></div>
+      <div class="actions">
+        <button class="btn main" disabled>Download (coming soon)</button>
+        <button class="btn" data-go="help">Questions</button>
+      </div>
+      <h2>What you need</h2>
+      <ul class="card checks">
+        <li><div><h3>A 64-bit Windows computer</h3><p class="soft">Mac, Linux, phones and tablets are not supported.</p></div></li>
+        <li><div><h3>Blender 5.0 or newer</h3><p class="soft">Free from blender.org. FaceFF 3D is tested with 5.0.</p></div></li>
+        <li><div><h3>Python 3.12</h3><p class="soft">If it is missing, the installer asks and then installs it.</p></div></li>
+        <li><div><h3>An internet connection for the first setup</h3><p class="soft">It downloads a few hundred MB of Python packages, after asking.</p></div></li>
+      </ul>
+      <h2>How it will go</h2>
+      <ol class="card checks numbered">
+        <li><div><h3>Close Blender and unzip the download</h3></div></li>
+        <li><div><h3>Double-click “Install FaceFF 3D.bat”</h3><p class="soft">It checks Blender and Python and tells you in plain words if something is missing.</p></div></li>
+        <li><div><h3>Open Blender, point at the 3D view, press <kbd>Shift</kbd> <kbd>Q</kbd> then <kbd>A</kbd></h3></div></li>
+      </ol>
+    </section>
+
+    <section class="panel" id="sec-research" role="tabpanel" aria-labelledby="tab-research" hidden>
+      <h1>Case study &amp; research.</h1>
+      <p class="lead">How FaceFF 3D was built, and why a tool like it matters.</p>
+      <ul class="grid">
+        <li class="card empty">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5.5c3-1.2 6-1.2 9 .8 3-2 6-2 9-.8v13c-3-1.2-6-1.2-9 .8-3-2-6-2-9-.8z"/><path d="M12 6.3v13"/></svg>
+          <h3>Case study</h3>
+          <p>How FaceFF 3D was built, with the failures left in.</p>
+          <p><a href="case-study/index.html">Read the case study</a></p>
+        </li>
+        <li class="card empty">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h8l4 4v14H6z"/><path d="M14 3v4h4M9 12h6M9 15.5h6"/></svg>
+          <h3>Research</h3>
+          <p>A paper on whether a tool like this is needed, and what it risks.</p>
+          <p><a href="research/index.html">Read the paper</a></p>
+        </li>
+      </ul>
+      <div class="actions"><button class="btn" data-go="how">See how it works meanwhile</button></div>
+    </section>
+
+    <section class="panel" id="sec-help" role="tabpanel" aria-labelledby="tab-help" hidden>
+      <h1>Help.</h1>
+      <h2>Questions</h2>
+      <div class="card">
+        <details><summary>Which picture works best?</summary><p>Sharp, facing the camera, with even light and nothing over the face. Avoid hoods, heavy shadows and close-up wide-angle selfies. If the person is smiling, say so in FaceFF 3D, or the smile gets built into the shape.</p></details>
+        <details><summary>Does one photo give a whole head?</summary><p>It gives a whole head, but the depth is guessed. Add a side picture or place pins, then judge the result from the side.</p></details>
+        <details><summary>Will more AI pictures make it more alike?</summary><p>Not necessarily. In our test on made-up faces, extra generated views did not clearly beat one good front picture.</p></details>
+        <details><summary>Where do my pictures go?</summary><p>The fitting runs on your own computer. If you use the optional prompt to make more views, you upload your picture to Google Gemini yourself, under Google's terms.</p></details>
+        <details><summary>Can I use anyone's face?</summary><p>Only with that person's permission.</p></details>
+        <details><summary>Does it run on a Mac or a phone?</summary><p>No. It needs Windows and Blender 5.0.</p></details>
+      </div>
+      <h2>Using this site</h2>
+      <dl class="card">
+        <dt><kbd>Scroll</kbd> or swipe</dt><dd>Walk round the wheel</dd>
+        <dt><kbd>←</kbd> <kbd>→</kbd></dt><dd>Previous or next step</dd>
+        <dt><kbd>Space</kbd></dt><dd>Play or pause the walk</dd>
+        <dt><kbd>1</kbd> to <kbd>6</kbd></dt><dd>Switch tabs on this page</dd>
+        <dt><kbd>Esc</kbd></dt><dd>Back to the wheel</dd>
+        <dt>The eye</dt><dd>Click it from anywhere to go back to the wheel</dd>
+      </dl>
+    </section>
+
+    <section class="panel" id="sec-creator" role="tabpanel" aria-labelledby="tab-creator" hidden>
+      <div class="maker">
+        <img class="portrait" src="assets/creator.jpg" width="600" height="600" alt="Portrait of Gamal Sheridan">
+        <div>
+          <p class="over">Meet the creator</p>
+          <h1>Gamal Sheridan.</h1>
+          <p class="lead">A multimedia specialist and creative technologist in Cairo. He made FaceFF 3D because, again and again, a human face got the better of him.</p>
+        </div>
+      </div>
+
+      <h2>It started with a wall</h2>
+      <p class="story">Organic modelling was the part that would not give. A chair or a building has edges you can measure. A face has none. Move a cheek by a few millimetres and you are looking at a stranger. Gamal could work in Maya, Blender and Unreal, and still found himself pushing points around a head that looked like nobody.</p>
+
+      <h2>Cameras were meant to save him</h2>
+      <p class="story">There is a way round it, or so it seemed. Photogrammetry: photograph a person from every side and let software build the head. He saw how others did it. Then he met the price: picture after picture, each taken just right, and hour after hour to process them. For him that was not something he could rely on getting. One blink, one turned shoulder, one bad shadow, and the day was gone.</p>
+
+      <blockquote class="pull">What if one picture were enough to begin?</blockquote>
+
+      <h2>Then came the days</h2>
+      <p class="story">The first piece of FaceFF 3D was saved on 1 December 2026. What followed was not a straight line. Faces came out folded into themselves. Heads that measured well still did not look like the person. Generating more views with AI, which sounded like the cure, did not clearly help when it was put to the test. Each answer opened the next problem, and the hours kept going in.</p>
+      <ul class="tally">
+        <li class="card"><b>24</b><span>days from the first saved change to 24 December</span></li>
+        <li class="card"><b>300+</b><span>saved changes in the project's history</span></li>
+        <li class="card"><b>1</b><span>picture, which is all it asks for to begin</span></li>
+      </ul>
+      <p class="story">He did not do it alone: AI coding assistants wrote and tested much of the code under his direction. The last word on a face stayed with a person. If it did not look like them, it was not finished.</p>
+
+      <h2>What he wants it to be</h2>
+      <p class="story">A head of a real person, made from pictures you can actually get, on a computer you already have, in free software, ready to move. No studio. No ring of cameras. No sculpting from a blank shape. The hardest part, making it look truly like someone, is the part he is still working on, and he would rather tell you that than pretend.</p>
+      <div class="actions">
+        <a class="btn main" href="https://donny1jay.github.io/Gamal-Sheridan-Portfolio/" target="_blank" rel="noopener">See his portfolio</a>
+        <a class="btn" href="https://www.behance.net/gamalsheridan" target="_blank" rel="noopener">Behance</a>
+        <a class="btn" href="https://www.linkedin.com/in/gamal-sheridan" target="_blank" rel="noopener">LinkedIn</a>
+      </div>
+    </section>
+
+    <!-- (◕‿◕✿)  The fine print. Small text, big legal energy. -->
+    <footer>
+      <p>Falcon statue and sarcophagus: The Metropolitan Museum of Art, public domain. Trees, rock, bust and props: Poly Haven (CC0). Eyeball surface: “Human Eye” from Grab3D (CC0). Walking and diving motion: Mixamo. The character shown was built from seven reference pictures, starting from FaceFF 3D's free default head and body and finished in Blender.</p>
+      <p>This site sets no cookies and has no accounts or analytics; the company that hosts it may log visitors’ internet addresses. Blender is a trademark of the Blender Foundation; FaceFF 3D is not affiliated with it.</p>
+      <p>Designed and made by <strong>Gamal Sheridan</strong>.</p>
+      <button class="back" data-go="creator">Meet the creator</button><br>
+      <button class="back" data-home>‹ Back to the wheel</button>
+    </footer>
+  </div>
+</main>
+<!-- (－_－) zzZ  THE WAITING ROOM. Three pulsing rings to keep you company while the 3D world downloads.
+     It is big. It ate a lot of polygons. -->
+<div id="loading" role="status" aria-label="Loading"><span class="ripple" aria-hidden="true"><i></i><i></i><i></i></span><p id="slow" hidden>This is taking longer than usual. <button class="pill" onclick="location.reload()">Reload</button></p></div>
+<noscript><style>#loading{display:none}</style><p style="position:fixed;inset:40% 20px auto;text-align:center">This page needs JavaScript. Please turn it on and reload.</p></noscript>
+
+<!-- (╯°□°)╯︵ ┻━┻  THE ENGINE ROOM, and ORDER MATTERS. The first four are ingredients (world, decor,
+     eyeball, logo), then sound, then buttons (ui), then the chef (app). Serve the chef first and
+     there is no dinner, only errors. "defer" means: finish reading the page before running these. -->
+<script defer src="assets/world.js"></script>
+<script defer src="assets/decor.js"></script>
+<script defer src="assets/eye.js"></script>
+<script defer src="assets/logo.js"></script>
+<script defer src="sound.js"></script>
+<script defer src="ui.js"></script>
+<script defer src="app.js"></script>
+</body>
+</html>

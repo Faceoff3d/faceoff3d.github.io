@@ -1,0 +1,691 @@
+<!DOCTYPE html>
+<!--  (◕ᴥ◕)  A case study by Gamal Sheridan. Plain HTML: what you read is what there is. -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="author" content="Gamal Sheridan">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#e7d0da">
+<meta name="description" content="How FaceFF 3D was built, with what broke along the way.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='15' fill='%23f3eef0'/%3E%3Ccircle cx='16' cy='16' r='8' fill='%234f8f8a'/%3E%3Ccircle cx='16' cy='16' r='3.6' fill='%23120c14'/%3E%3Ccircle cx='13' cy='13' r='1.6' fill='%23fff'/%3E%3C/svg%3E">
+<title>FaceFF 3D: a case study</title>
+<style>
+:root{
+  --paper:#fbf8fb; --card:#ffffff; --tint:#f3edf5;
+  --ink:#2c1f38; --soft:#645773; --line:#e3d9e8;
+  --red:#c7342b; --plum:#5b4b8a; --amber:#d9a100; --teal:#1d7474;
+  --display:"Sitka Display","Sitka Heading","Iowan Old Style","Palatino Linotype",Georgia,serif;
+  --body:"Segoe UI Variable Text","Segoe UI",system-ui,-apple-system,sans-serif;
+  --mono:"Cascadia Mono",Consolas,ui-monospace,monospace;
+  --text-w:700px;
+  color-scheme:light;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+body{margin:0;background:var(--paper);color:var(--ink);font:17px/1.66 var(--body);overflow-x:hidden}
+img{display:block;max-width:100%;height:auto}
+a{color:var(--plum);text-underline-offset:3px}
+a:focus-visible,summary:focus-visible{outline:2px solid var(--red);outline-offset:3px}
+
+/* reading progress and chapter rail */
+.progress{position:fixed;left:0;top:0;height:3px;width:0;background:var(--red);z-index:20}
+.rail{position:fixed;top:50%;transform:translateY(-50%);left:22px;width:190px;display:none;font-size:13px;line-height:1.3}
+.rail ol{list-style:none;margin:0;padding:0;border-left:1px solid var(--line)}
+.rail a{display:block;padding:6px 0 6px 16px;color:var(--soft);text-decoration:none;position:relative}
+.rail a::before{content:"";position:absolute;left:-4.5px;top:50%;width:8px;height:8px;margin-top:-4px;border-radius:50%;background:var(--paper);border:1px solid var(--soft)}
+.rail a:hover{color:var(--ink)}
+.rail a.on{color:var(--ink);font-weight:600}
+.rail a.on::before{background:var(--red);border-color:var(--red)}
+@media (min-width:1280px){.rail{display:block}}
+
+main{max-width:1040px;margin:0 auto;padding:0 24px}
+section{padding:56px 0 8px}
+.col, section>p, section>h3, section>h4, section>ul, section>ol, section>.da, section>.note, section>.pull, section>.step, section>.lesson, section>.tablewrap, section>details{max-width:var(--text-w);margin-left:auto;margin-right:auto}
+
+/* cover */
+header.cover{padding:64px 0 8px}
+.kicker{font:600 14px/1.4 var(--body);color:var(--red);margin:0 0 12px}
+h1{font:400 clamp(64px,12vw,148px)/.92 var(--display);margin:0;letter-spacing:-.02em}
+h1 .dot{color:var(--red)}
+.sub{font:italic 400 clamp(22px,3.2vw,34px)/1.3 var(--display);color:var(--soft);margin:18px 0 0;max-width:30ch}
+.byline{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:0;margin:36px 0 0;border-top:1px solid var(--ink);border-bottom:1px solid var(--line)}
+.byline div{padding:14px 18px 16px 0}
+.byline dt{font-size:13px;color:var(--soft)}
+.byline dd{margin:2px 0 0;font-size:15px;line-height:1.45}
+@media (max-width:760px){.byline{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+/* headings */
+h2{font:400 clamp(32px,4.6vw,50px)/1.1 var(--display);margin:0 auto 20px;max-width:var(--text-w);letter-spacing:-.01em;text-wrap:balance}
+h2 .no{display:flex;align-items:center;font:600 13px/1 var(--body);color:var(--soft);margin:0 0 16px;letter-spacing:0}
+h2 .no::before{content:"";order:0;width:11px;height:11px;border-radius:50%;background:var(--red);flex:none}
+h2 .no::after{content:"";order:1;height:2px;width:48px;background:var(--amber);flex:none}
+h2 .no span{order:2;margin-left:10px}
+h3{font:600 26px/1.25 var(--display);margin-top:48px;margin-bottom:10px;text-wrap:balance}
+h4{font-size:17px;margin-top:28px;margin-bottom:4px}
+p{margin:0 auto 18px}
+section>ul,section>ol{margin-bottom:22px;padding-left:22px}
+li{margin-bottom:8px}
+.lead{font:400 22px/1.55 var(--display)}
+
+/* short version */
+.short{background:var(--ink);color:#f6f0f8;border-radius:18px;padding:34px 36px;margin:40px auto 0}
+.short h2{color:#fff;font-size:32px;margin:0 0 6px;max-width:none}
+.short>p{color:#cdbfd8;margin:0 0 20px}
+.short dl{margin:0;display:grid;grid-template-columns:160px 1fr;gap:14px 24px}
+.short dt{font:600 18px/1.4 var(--display);color:#ffb3a9}
+.short dd{margin:0}
+@media (max-width:640px){.short{padding:26px 22px}.short dl{grid-template-columns:1fr;gap:4px}.short dd{margin-bottom:14px}}
+
+/* figures */
+figure{margin:30px auto 34px}
+figure img{width:100%;border-radius:12px;background:var(--tint)}
+figcaption{font-size:14px;line-height:1.5;color:var(--soft);margin-top:10px;max-width:var(--text-w)}
+figcaption b{color:var(--ink);font-weight:600}
+.text{max-width:var(--text-w)}
+.hero figure{margin-top:36px}
+.row{display:grid;gap:18px;margin:30px auto 34px;align-items:start}
+.row figure{margin:0}
+.r2{grid-template-columns:repeat(2,minmax(0,1fr))}
+.r3{grid-template-columns:repeat(3,minmax(0,1fr))}
+@media (max-width:700px){.r3{grid-template-columns:repeat(2,minmax(0,1fr))}.r2{grid-template-columns:1fr}}
+@media (max-width:480px){.r3{grid-template-columns:1fr}}
+/* on a phone, keep the tall screenshots from filling the whole screen each */
+@media screen and (max-width:480px){.row.phones{grid-template-columns:minmax(0,250px);justify-content:center}}
+
+.gallery{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px;margin:24px auto 10px}
+.gallery figure{margin:0}
+.gallery img{aspect-ratio:1;object-fit:cover;border-radius:8px}
+.gallery figcaption{font-size:12.5px;margin-top:6px}
+@media (max-width:760px){.gallery{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media (max-width:480px){.gallery{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+/* devil's advocate */
+.da{margin-top:30px;margin-bottom:34px;border:1px dashed var(--plum);border-radius:14px;padding:20px 24px 6px;background:var(--card)}
+.da h4{margin:0 0 8px;font:italic 600 19px/1.3 var(--display);color:var(--plum)}
+.da p{margin:0 0 14px}
+
+/* chapter snapshot: tried / broke / fixed */
+.step{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));margin-top:6px;margin-bottom:26px;border-top:2px solid var(--ink);background:var(--card)}
+.step div{padding:14px 16px 6px;border-bottom:1px solid var(--line)}
+.step div+div{border-left:1px solid var(--line)}
+.step b{display:block;font:600 16px/1.3 var(--display);margin-bottom:6px}
+.step div:nth-child(2) b{color:var(--red)}
+.step div:nth-child(3) b{color:var(--teal)}
+.step p{font-size:15px;line-height:1.5;margin:0 0 8px}
+@media (max-width:640px){.step{grid-template-columns:1fr}.step div+div{border-left:0}}
+
+.pull{font:italic 400 clamp(24px,3.4vw,32px)/1.35 var(--display);margin-top:36px;margin-bottom:36px;padding-left:22px;border-left:4px solid var(--red)}
+.pull cite{display:block;font:normal 14px/1.5 var(--body);color:var(--soft);margin-top:10px}
+.note{font-size:14.5px;line-height:1.55;color:var(--soft);background:var(--tint);border-radius:10px;padding:14px 18px;margin-bottom:24px}
+
+/* tables */
+.tablewrap{overflow-x:auto;margin-top:22px;margin-bottom:26px}
+table{border-collapse:collapse;width:100%;font-size:15px;line-height:1.45}
+th,td{text-align:left;padding:10px 12px 10px 0;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-weight:600;border-bottom:1px solid var(--ink)}
+td.n,th.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap;padding-left:8px}
+@media screen and (max-width:480px){table{font-size:12.5px}th,td{padding-right:6px}td.n,th.n{padding-left:2px}}
+
+/* numbers */
+.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:0;margin:28px auto;border-top:1px solid var(--line)}
+.stats div{padding:18px 16px 16px 0;border-bottom:1px solid var(--line)}
+.stats b{display:block;font:400 42px/1 var(--display);font-variant-numeric:lining-nums}
+.stats span{display:block;font-size:13.5px;color:var(--soft);margin-top:8px;line-height:1.4}
+@media (max-width:640px){.stats{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+.swap{display:flex;align-items:baseline;gap:18px;flex-wrap:wrap;justify-content:center;margin:30px auto;font-family:var(--display)}
+.swap .was{font-size:46px;color:var(--soft);text-decoration:line-through;text-decoration-color:var(--red)}
+.swap .now{font-size:76px;line-height:1}
+.swap small{font:14px var(--body);color:var(--soft);width:100%;text-align:center}
+
+/* charts */
+.chart{max-width:var(--text-w);margin:30px auto 34px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:22px 24px}
+.chart h4{margin:0 0 2px;font:600 20px/1.3 var(--display)}
+.chart>p{font-size:14px;color:var(--soft);margin:0 0 16px}
+.bar{display:grid;grid-template-columns:220px 1fr;gap:14px;align-items:center;margin:9px 0;font-size:14px;line-height:1.35}
+.bar .track{display:flex;align-items:center;gap:8px}
+.bar .fill{height:18px;background:var(--plum);border-radius:0 4px 4px 0;width:var(--w)}
+.bar.bad .fill{background:var(--red)}
+.bar.base .fill{background:#a89bb4}
+.bar em{font-style:normal;font-variant-numeric:tabular-nums;white-space:nowrap}
+@media (max-width:620px){.bar{grid-template-columns:1fr;gap:3px}}
+.cols{display:flex;align-items:flex-end;gap:6px;height:170px;border-bottom:1px solid var(--soft);margin-top:30px}
+.cols div{flex:1;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;height:100%}
+.cols i{display:block;width:100%;max-width:46px;background:var(--plum);border-radius:4px 4px 0 0;height:var(--h)}
+.cols .peak i{background:var(--red)}
+.cols b{font-weight:500;font-size:13px;margin-bottom:3px}
+.days{display:flex;gap:6px;font-size:12px;color:var(--soft);margin-top:6px}
+.days span{flex:1;text-align:center}
+
+/* pipeline */
+.pipe{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:22px;margin:30px auto;counter-reset:p;max-width:960px}
+.pipe div{position:relative;background:var(--card);border:1px solid var(--line);border-top:3px solid var(--teal);border-radius:4px 4px 10px 10px;padding:14px 13px;font-size:14px;line-height:1.45}
+.pipe div+div::before{content:"";position:absolute;left:-16px;top:26px;width:8px;height:8px;border-top:2px solid var(--teal);border-right:2px solid var(--teal);transform:rotate(45deg)}
+.pipe b{display:block;font:600 17px/1.3 var(--display);margin-bottom:6px}
+@media (max-width:820px){.pipe{grid-template-columns:1fr;gap:10px}.pipe div+div::before{display:none}}
+
+.verdict{max-width:var(--text-w);margin:26px auto;background:var(--ink);color:#f6f0f8;border-radius:12px;padding:22px 26px;font-family:var(--mono);font-size:14.5px;line-height:1.9}
+.verdict strong{display:block;font:600 24px/1.3 var(--display);color:#ffb3a9;margin-bottom:8px}
+.verdict .g{display:grid;grid-template-columns:110px 60px;gap:0 10px}
+.verdict q{display:block;margin-top:10px;color:#cdbfd8}
+
+details{margin-top:18px;margin-bottom:24px}
+summary{cursor:pointer;font-weight:600}
+details>*:not(summary){margin-top:12px}
+
+footer{border-top:1px solid var(--ink);margin-top:64px;padding:28px 0 72px;font-size:14px;line-height:1.6;color:var(--soft)}
+footer p{max-width:var(--text-w)}
+
+@media print{
+  @page{size:A4;margin:14mm 13mm 16mm}
+  body{background:#fff;font-size:10.5pt;line-height:1.55;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  .rail,.progress{display:none}
+  main{padding:0;max-width:none}
+  header.cover{padding-top:0}
+  h1{font-size:72pt}
+  .byline{grid-template-columns:repeat(4,minmax(0,1fr))}
+  section{padding:24px 0 0}
+  section.fresh{break-before:page}
+  h2{font-size:25pt}
+  h3{font-size:16pt;margin-top:24px}
+  h2,h3,h4{break-after:avoid}
+  h2{break-inside:avoid}
+  figure,.row,.da,.step,.chart,.verdict,.short,.pull,.stats,.pipe,table,tr,.gallery,.gallery figure,.swap{break-inside:avoid}
+  th,td{padding-top:5px;padding-bottom:5px}
+  #results figure img{max-height:104mm;width:auto;margin:0 auto}
+  details table{break-inside:auto}
+  details>summary{break-after:avoid}
+  figure{margin:16px auto 20px}
+  .row{margin:16px auto 20px}
+  .row.phones{max-width:600px}
+  .hero img{max-height:92mm;width:auto;margin:0 auto}
+  .r2{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .r3{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .step{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .short dl{grid-template-columns:140px 1fr;gap:10px 20px}
+  .short dd{margin:0}
+  .pipe{grid-template-columns:repeat(5,minmax(0,1fr));gap:14px}
+  .pipe div{font-size:8.8pt;padding:9px}
+  .pipe div+div::before{left:-11px}
+  .gallery{grid-template-columns:repeat(5,minmax(0,1fr))}
+  .stats{grid-template-columns:repeat(4,minmax(0,1fr))}
+  .bar{grid-template-columns:190px 1fr;gap:10px}
+  details>summary{list-style:none}
+}
+
+/* web pages inside the FaceFF 3D site */
+html,body{overflow-wrap:break-word}
+.back{padding:18px 0 0;font-size:14.5px}
+.back a{display:inline-block;padding:9px 16px;border:1px solid var(--line);border-radius:999px;background:var(--card);color:var(--ink);text-decoration:none}
+@media (max-width:480px){main{padding:0 14px}}
+@media screen and (max-width:360px){.swap .now{font-size:58px}.swap .was{font-size:36px}.short{padding:22px 16px}.da,.chart{padding-left:14px;padding-right:14px}}
+@media print{.back,footer a{display:none}}
+</style>
+</head>
+<body>
+<div class="progress" aria-hidden="true"></div>
+<nav class="rail" aria-label="Chapters">
+  <ol>
+    <li><a href="#short">The short version</a></li>
+    <li><a href="#problem">The problem</a></li>
+    <li><a href="#before">Before the tool</a></li>
+    <li><a href="#approach">The approach</a></li>
+    <li><a href="#fold">The folding face</a></li>
+    <li><a href="#likeness">Chasing likeness</a></li>
+    <li><a href="#alive">Making it move</a></li>
+    <li><a href="#out">Getting it out</a></li>
+    <li><a href="#science">Testing my own claims</a></li>
+    <li><a href="#results">Results</a></li>
+    <li><a href="#lessons">What I learned</a></li>
+    <li><a href="#next">What is still open</a></li>
+  </ol>
+</nav>
+
+<main>
+<nav class="back"><a href="../index.html">&larr; Back to FaceFF 3D</a></nav>
+<header class="cover">
+  <p class="kicker">A case study</p>
+  <h1>Face<span class="dot">·</span>Off</h1>
+  <p class="sub">How I tried to teach a computer my own face, and lost a number of arguments along the way.</p>
+  <dl class="byline">
+    <div><dt>By</dt><dd>Gamal Sheridan, multimedia specialist and creative technologist, Cairo</dd></div>
+    <div><dt>My role</dt><dd>Product direction, testing, the final say on every face, and the face itself</dd></div>
+    <div><dt>Timeline</dt><dd>1 to 25 December 2026</dd></div>
+    <div><dt>Built with</dt><dd>Blender 5.0, Python, MediaPipe, MakeHuman heads, Unreal 5.8, Godot 4</dd></div>
+  </dl>
+  <div class="hero">
+    <figure>
+      <img src="img/hero.jpg" alt="Two front views side by side: a reference picture of a young man and the 3D character built to match it">
+      <figcaption><b>The whole argument in one picture.</b> Left, an AI-made reference view of me. Right, my best Unreal MetaHuman character on 4 December (not FaceFF 3D's own output). Automated reviewers scored it 6.0 from the front and 5.4 overall, out of 10. I wanted 8. Keep that gap in mind; it drives everything below.</figcaption>
+    </figure>
+  </div>
+</header>
+
+<section id="short">
+  <div class="short text">
+    <h2>The short version</h2>
+    <p>For people with a meeting in four minutes. I respect that. I am usually the reason the meeting runs long.</p>
+    <dl>
+      <dt>The problem</dt>
+      <dd>I wanted a 3D head that looks like a real person, made from pictures you can actually get. Faces have no hard edges to measure, and a few millimetres turns you into a stranger.</dd>
+      <dt>What I built</dt>
+      <dd>FaceFF 3D, a Blender add-on and command line that bends a ready-made head until it matches your pictures, paints it with them, gives it eyes, hair, expressions and a body, and sends it to a game engine.</dd>
+      <dt>Where it got</dt>
+      <dd>It works end to end, with 300+ saved changes behind it. Likeness is the unfinished part: strongest from the front, weak in depth, and never yet checked against a real person's true head shape.</dd>
+      <dt>Biggest lesson</dt>
+      <dd>A small number on screen proves very little. A face can hit every measured point and still belong to somebody's cousin.</dd>
+    </dl>
+  </div>
+  <p class="note" style="margin-top:28px"><b>About the scores in this document.</b> Every score out of 10 comes from an automated review: a fresh AI reviewer that sees only the renders, the pictures and a marking sheet. No crowd of people rated my face. Different rounds used different cameras and reviewers, so read the scores as weather, not as physics.</p>
+</section>
+
+<section id="problem">
+  <h2><span class="no"><span>Chapter 1</span></span>The problem: a face has no edges</h2>
+  <p class="lead">I can model a chair. A chair has corners. A chair has never looked at me and said "that is not your nose."</p>
+  <p>Organic modelling was the wall I kept walking into. I could work in Maya, Blender and Unreal and still end up pushing points around a head that looked like nobody in particular. Move a cheek by a few millimetres and you are looking at a stranger.</p>
+  <p>The reason it mattered is wonderfully unserious. I am making a zombie game set in Zamalek, and I wanted to be in it.</p>
+  <h3>The options on the table</h3>
+  <div class="tablewrap">
+    <table>
+      <thead><tr><th>Route</th><th>What it asks of you</th><th>Why it did not settle it for me</th></tr></thead>
+      <tbody>
+        <tr><td>Sculpt by hand</td><td>Skill and many evenings</td><td>I tried. The head looked like a relative of mine that nobody has met.</td></tr>
+        <tr><td>Photogrammetry</td><td>Typically dozens of photos, taken just right, while you sit very still</td><td>One blink or one bad shadow and the day is gone.</td></tr>
+        <tr><td>A paid photo-to-head plugin (KeenTools FaceBuilder)</td><td>A licence, and a click to line up each photo</td><td>A very good benchmark. It fits its own head, and I wanted to keep my character's rig and face shapes.</td></tr>
+        <tr><td>Ask an image generator</td><td>A prompt and optimism</td><td>Pictures, yes. A head with a mesh, no. And it cannot copy a face reliably.</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <h3>What "done" meant</h3>
+  <ul>
+    <li><b>Likeness:</b> at least 80% of the way there from automatic fitting alone, given the pictures it asks for, with optional hand tweaking after.</li>
+    <li><b>Parity first:</b> everything the paid plugin does, working the same way, then better.</li>
+    <li><b>Game ready:</b> expressions, eyes, hair, skeleton, body, and an export that survives contact with a game engine.</li>
+    <li><b>Honest:</b> measured, not guessed. This one later turned around and bit me.</li>
+  </ul>
+  <div class="da">
+    <h4>Devil's advocate: "You have a zombie game to make. Why are you building a face tool?"</h4>
+    <p>Fair. The zombie does not care what my jaw looks like. My answer is that a tool gets reused and a hand-fixed head does not, and there is a whole cast to make after me. My other answer is that the problem got interesting, and I am not physically able to leave an interesting problem alone.</p>
+  </div>
+</section>
+
+<section id="before" class="fresh">
+  <h2><span class="no"><span>Chapter 2</span></span>Before the tool: revision 31 and counting</h2>
+  <p>FaceFF 3D did not start with a grand design. It started with a character on its thirty-first revision. There was a build script, a pile of knobs, AI-made reference views, and reviewers who saw each new version fresh.</p>
+  <figure>
+    <img src="img/prog03.jpg" alt="A real photo next to four versions of a game character head, one of which has very angry eyebrows">
+    <figcaption><b>1 December.</b> A real photo, then the hand-built character (revision 31), then two AI repaints of its skin. The second head is the first repaint. It has not forgiven anyone.</figcaption>
+  </figure>
+  <div class="tablewrap">
+    <table>
+      <thead><tr><th>Attempt, all 1 December</th><th class="n">Resemblance</th><th class="n">Hair</th><th class="n">Skin</th><th>What happened</th></tr></thead>
+      <tbody>
+        <tr><td>Revision 30</td><td class="n">5</td><td class="n">3</td><td class="n">6</td><td>Jaw "soft", hair "helmet"</td></tr>
+        <tr><td>Revision 31</td><td class="n">5</td><td class="n">3</td><td class="n">4</td><td>Turned a knob. Measurements moved 0.5%.</td></tr>
+        <tr><td>Revision 32</td><td class="n">n/a</td><td class="n">n/a</td><td class="n">n/a</td><td>Turned every knob. Looked the same.</td></tr>
+        <tr><td>31 + first AI repaint</td><td class="n">3</td><td class="n">3</td><td class="n">5</td><td>The generator painted whole eyes onto the eyelids</td></tr>
+        <tr><td>31 + second AI repaint</td><td class="n">3</td><td class="n">2</td><td class="n">4</td><td>No real gain</td></tr>
+        <tr><td>First fitting tool, automatic only</td><td class="n">4</td><td class="n">2</td><td class="n">3</td><td>First test through the photo's own camera</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p class="pull">"Fit ceiling reached; the knobs are exhausted."<cite>The build log, after revision 32. Also how I felt.</cite></p>
+  <p>The reviewers could not even agree on my jaw. Across four rounds it was too soft, too narrow, too narrow and too heavy. Meanwhile the measuring script insisted it was slightly <em>wider</em> than in the photos. When your critics, your ruler and your mirror give three answers, you do not need a fourth knob. You need a different method.</p>
+  <p>So that day I had a new tool written: FaceFit, about 2,200 lines, our own code, modelled on how FaceBuilder behaves. Its first score was 4 out of 10, which was lower than what it replaced. I kept it anyway, because it was the first version that could be checked like for like: same camera as the photo, model on top, no hiding.</p>
+  <figure>
+    <img src="img/prog04.jpg" alt="Two real photos, one in a dark hoodie, each beside the first fitted and textured head">
+    <figcaption><b>FaceFit's first output.</b> It faithfully copied the hood's shadow onto my skin. Faithful is not the same as useful.</figcaption>
+  </figure>
+</section>
+
+<section id="approach" class="fresh">
+  <h2><span class="no"><span>Chapter 3</span></span>The approach: bend a good head, do not invent one</h2>
+  <p>The idea is simple enough to explain at a party, which I have threatened to do. Start with a clean head that already has tidy geometry and face shapes. Find the same points on the head and on each picture. Then solve for where each camera stood and how the head has to bend so the points line up.</p>
+  <div class="pipe">
+    <div><b>1. Bind</b>The head is rendered from the front. A face tracker finds points on the render, and each is cast back onto the mesh.</div>
+    <div><b>2. Look</b>The same tracker finds those points on every photo. Each one becomes an automatic pin.</div>
+    <div><b>3. Solve</b>Each photo is a camera. About 260 control points bend the head, gently and nearly symmetrically.</div>
+    <div><b>4. Correct</b>You drag pins where it is wrong: jaw, ears, hairline. A hand pin outranks the machine.</div>
+    <div><b>5. Finish</b>Photos are painted onto the skin, then eyes, hair, expressions, body and export.</div>
+  </div>
+  <figure>
+    <img src="img/fitfront.jpg" alt="A front reference picture, the same picture with the fitted wireframe over it, and the fitted head">
+    <figcaption><b>The loop.</b> Picture, head laid over the picture, head on its own. A later version than the one above, on an AI-made reference view.</figcaption>
+  </figure>
+  <h3>Decisions that shaped everything</h3>
+  <div class="tablewrap">
+    <table>
+      <thead><tr><th>Decision</th><th>Why</th><th>What it cost</th></tr></thead>
+      <tbody>
+        <tr><td>Keep the user's own mesh</td><td>Its rig, face shapes and texture layout survive</td><td>Every head behaves a little differently</td></tr>
+        <tr><td>A panel for me, a command line for the AI, one shared session file</td><td>Either of us can pick up where the other stopped</td><td>Everything has to work twice</td></tr>
+        <tr><td>Run the maths outside Blender</td><td>Blender's bundled maths library took 70 s on a job that takes 0.25 s outside</td><td>A second Python to install</td></tr>
+        <tr><td>Every check produces a picture</td><td>A number can look fine while the face does not</td><td>Somebody has to actually look</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <h3>Who did what</h3>
+  <p>I set the direction, the priorities and the standard. AI coding assistants wrote and tested much of the code under that direction, and separate automated reviewers judged the results without knowing how they were built. The last word on a face stayed with me. It was my face; I had leverage.</p>
+</section>
+
+<section id="fold" class="fresh">
+  <h2><span class="no"><span>Chapter 4</span></span>Iteration one: my face folded inside out</h2>
+  <div class="step">
+    <div><b>What I tried</b><p>Fit a male head to real pictures, fully automatically.</p></div>
+    <div><b>What broke</b><p>153 faces of the mesh turned inside out. Some points moved 10.6 cm.</p></div>
+    <div><b>What fixed it</b><p>Only let the solver grab skin a camera could see. 4 folded, 2 cm largest move.</p></div>
+  </div>
+  <p>The culprit was delightful. The computer had been grabbing control points <em>inside my mouth and nose</em>, where no camera has ever been and no camera is invited. Moving them dragged the face around from behind.</p>
+  <div class="row r3 phones">
+    <figure><img src="img/xray.jpg" alt="X-ray view of a head mesh with red points hidden inside the mouth and nose"><figcaption>Red points: hidden inside, invisible to every photo.</figcaption></figure>
+    <figure><img src="img/folded.jpg" alt="A grey head with red folded patches around the eyes"><figcaption>The old setting, re-created: eyelids fold through themselves.</figcaption></figure>
+    <figure><img src="img/fixed.jpg" alt="The same grey head with no folds"><figcaption>Visible skin only. Calm has returned.</figcaption></figure>
+  </div>
+  <h3>Then it was slow</h3>
+  <p>Move one pin, wait, stare at the ceiling, reconsider your life. I assumed the maths was slow. It was mostly the <em>saving</em>: the session was written into Blender as one enormous line of text, and Blender's time to store a line grows with the square of its length. One save cost 6.7 seconds.</p>
+  <div class="swap"><span class="was">8 to 10 s</span><span class="now">0.35 s</span><small>Time from moving a pin to seeing the face update</small></div>
+  <h3>Then the first real review said FAIL</h3>
+  <p>I wrote a twelve-phase plan, built the foundation, and sent in an independent reviewer. It did not go gently.</p>
+  <div class="verdict">
+    <strong>Phase 0, 1 December: FAIL</strong>
+    <div class="g"><span>Likeness</span><span>4 / 10</span><span>Outline</span><span>2 / 10</span><span>Texture</span><span>3 / 10</span><span>Mesh</span><span>6 / 10</span></div>
+    <q>From any other angle it is a generic head.</q>
+  </div>
+  <p>My favourite findings, in ascending order of chaos:</p>
+  <ul>
+    <li>The test suite failed on all three runs.</li>
+    <li>Someone could have blindfolded the fold counter and every test would still have passed. The reviewer proved it by doing exactly that.</li>
+    <li>Opening a <em>copy</em> of an old file wrote back into the original. The reviewer discovered this by accidentally doing it to my real session, then restored it byte for byte and put the incident at the top of its own report.</li>
+  </ul>
+  <p>That last one is how I want everyone to report mistakes from now on, people included.</p>
+
+  <h3>The sprint: one very long day</h3>
+  <p>The review turned into a work list. Then 2 December happened.</p>
+  <div class="chart">
+    <h4>Saved changes per day</h4>
+    <p>Project history, days with any activity, December 2026</p>
+    <div class="cols" role="img" aria-label="Changes per day: 1 December 24, 2 December 264, 3 December 3, 4 December 4, 14 December 9, 15 December 1, 20 December 1, 21 December 1, 24 December 2">
+      <div title="1 December: 24"><b>24</b><i style="--h:9%"></i></div>
+      <div class="peak" title="2 December: 264"><b>264</b><i style="--h:88%"></i></div>
+      <div title="3 December: 3"><b>3</b><i style="--h:1.1%"></i></div>
+      <div title="4 December: 4"><b>4</b><i style="--h:1.5%"></i></div>
+      <div title="14 December: 9"><b>9</b><i style="--h:3%"></i></div>
+      <div title="15 December: 1"><b>1</b><i style="--h:.6%"></i></div>
+      <div title="20 December: 1"><b>1</b><i style="--h:.6%"></i></div>
+      <div title="21 December: 1"><b>1</b><i style="--h:.6%"></i></div>
+      <div title="24 December: 2"><b>2</b><i style="--h:.9%"></i></div>
+    </div>
+    <div class="days" aria-hidden="true"><span>1</span><span>2</span><span>3</span><span>4</span><span>14</span><span>15</span><span>20</span><span>21</span><span>24</span></div>
+  </div>
+  <p>Parallel builders worked on separate branches, reviewers attacked them, and the merges were their own sport. By the end, 92 of the paid plugin's 97 features on my checklist were built and covered by automated tests, 2 partly, 3 left out on purpose. Not all of them had been tried with a real mouse, and there was never a side-by-side with the original. Tested is a word with layers.</p>
+  <div class="row r2 phones" style="max-width:600px">
+    <figure><img src="img/pin.jpg" alt="A head with its wireframe and one red pin being dragged"><figcaption>Drag one pin, the face follows.</figcaption></figure>
+    <figure><img src="img/parts.jpg" alt="A head with its nose switched off"><figcaption>Model parts switch off. Including, if you insist, your nose.</figcaption></figure>
+  </div>
+  <p>Parity brought its own comedy. A second head in the same file tore itself apart because half its control points were mirrored into empty space. And "Fit again" never settled: every press moved the head up to another 1.2 mm, like a person who cannot stop straightening a picture frame.</p>
+</section>
+
+<section id="likeness" class="fresh">
+  <h2><span class="no"><span>Chapter 5</span></span>Iteration two: every point matched, still not me</h2>
+  <div class="step">
+    <div><b>What I tried</b><p>Trust the face points. If they line up, the face is right.</p></div>
+    <div><b>What broke</b><p>An egg-shaped head with my features pasted on it. Ears well inside the real ears.</p></div>
+    <div><b>What helped</b><p>Tracing outlines, placing cameras from silhouettes, and showing where the fit is guessing.</p></div>
+  </div>
+  <p>Here is the thing nobody tells you: a lot of likeness lives in the <em>outline</em>. Jaw, cheeks, ears, skull. The face tracker is very interested in eyes and lips and has no opinion whatsoever about where your head ends.</p>
+  <div class="row r3 phones">
+    <figure><img src="img/outline.jpg" alt="Fitted wireframe over a front reference view with the head outline traced"><figcaption>Outline tracing on an AI-made reference view.</figcaption></figure>
+    <figure><img src="img/nocam.jpg" alt="A back-of-head view placed using only the silhouette"><figcaption>A view with no face in it still gets a camera, from shape alone.</figcaption></figure>
+    <figure><img src="img/conf.jpg" alt="A head coloured green, yellow and red by how certain the fit is"><figcaption>Green is solid, red is a guess. Software that admits it is guessing. Imagine.</figcaption></figure>
+  </div>
+  <p>Outline tracing brought front views 55 to 60% closer to the traced edge. Turned views improved only 10 to 31%, and some targets were simply not met, so it ships switched off by default. In a small test on six made-up people with known head shapes, the automatic fit of the day was <b>2.79 mm</b> off and the untouched starting head was <b>2.03 mm</b> off. Doing nothing won. I have never been so personally insulted by a null hypothesis.</p>
+  <h3>Skin: from hoodie shadow to clean texture</h3>
+  <p>The first photo texture scored 3 out of 10. Hair was painted onto the scalp, the hood's shadow lived permanently on my cheek, and each new texture was painted on top of the last one, so old mistakes never left. Very relatable, not very usable.</p>
+  <div class="row r2 phones" style="max-width:600px">
+    <figure><img src="img/skin1.jpg" alt="First textured head with hair smeared across the scalp, scored 3 out of 10"><figcaption>First skin. 3 out of 10, and generous.</figcaption></figure>
+    <figure><img src="img/skin2.jpg" alt="The same head with an even, clean skin texture"><figcaption>Mask out hair, remove lighting, mirror-fill gaps, blend seams.</figcaption></figure>
+  </div>
+  <div class="da">
+    <h4>Devil's advocate: "Just add more pictures. More data, better head."</h4>
+    <p>I believed this with my whole chest. It sounds so reasonable. I then tested it, which is a terrible thing to do to a belief you enjoy. The results are in Chapter 8.</p>
+  </div>
+</section>
+
+<section id="alive" class="fresh">
+  <h2><span class="no"><span>Chapter 6</span></span>Iteration three: making it move without making it haunted</h2>
+  <p>A still head is a bust. A game character has to blink, grin and look at you. This is where the bugs stopped being technical and started being a horror film.</p>
+  <h3>I nodded from the floor</h3>
+  <p>The head rotated around a point on the ground instead of around the neck. A polite 10 degree nod sent my nose travelling 28 centimetres. Blinks did not close the eyes, and an open mouth showed the lit inside of the back of my skull. All fixed. The head now nods from the neck, like a subscriber to conventional anatomy.</p>
+  <div class="row r2 phones" style="max-width:600px">
+    <figure><img src="img/nod.jpg" alt="A head swinging far from its neck during a small nod"><figcaption>Ten degrees. Twenty-eight centimetres.</figcaption></figure>
+    <figure><img src="img/smile.jpg" alt="A real smiling photo above the head smiling the same way"><figcaption>It learnt my smile from one real photo.</figcaption></figure>
+  </div>
+  <h3>Why game eyes look dead</h3>
+  <p>The old eyes were not balls. They were flat caps that slid around behind the lids. Each became a real 24 mm eyeball turning in a socket, with lining, lids, lashes and a soft shadow. Then a review said the eyes looked wrong from the side, and I spent a while improving eyes that were fine: the <em>test camera</em> was tipped 80 degrees. Check the measuring device before you operate on the patient.</p>
+  <div class="row r3 phones">
+    <figure><img src="img/eyesold.jpg" alt="Side cutaway showing two flat cap-shaped eyes"><figcaption>Before: two bottle caps.</figcaption></figure>
+    <figure><img src="img/eyesnew.jpg" alt="Side cutaway showing two round eyeballs"><figcaption>After: actual spheres.</figcaption></figure>
+    <figure><img src="img/sideways.jpg" alt="A close-up of an eye rendered by a tilted camera"><figcaption>What the reviewer had been shown (re-created).</figcaption></figure>
+  </div>
+  <p>Even then they did not fully pass. The test head scored 6 and 7 against a pass mark of 7. My own head scored 4, because the fit left my two eyes slightly unequal.</p>
+  <h3>Hair, or: the wet black helmet era</h3>
+  <p>I gathered 114 free styles (73 for the scalp, the rest brows and facial hair) and checked every licence. Only 13 of the scalp styles were men's, and there was no free buzz cut or crew cut at all, so FaceFF 3D generates its own.</p>
+  <figure>
+    <img src="img/hairlib.jpg" alt="A grid of dozens of hairstyles on the same head">
+    <figcaption><b>The library.</b> Somewhere in here is my haircut. Nobody has found it yet.</figcaption>
+  </figure>
+</section>
+
+<section id="out" class="fresh">
+  <h2><span class="no"><span>Chapter 7</span></span>Iteration four: getting it out alive</h2>
+  <p>Everything looked right inside Blender. That sentence has ended many promising afternoons.</p>
+  <div class="row r2 phones" style="max-width:600px">
+    <figure><img src="img/oneeye.jpg" alt="A close-up of the exported head with one empty eye socket"><figcaption>Every export kept the left eyeball and dropped the right one (re-created).</figcaption></figure>
+    <figure><img src="img/slider.jpg" alt="A slider set to the female end"><figcaption>One sign error. Full consequences.</figcaption></figure>
+  </div>
+  <div class="tablewrap">
+    <table>
+      <thead><tr><th>Surprise</th><th>Cause</th><th>Fix</th></tr></thead>
+      <tbody>
+        <tr><td>One eye missing in every format</td><td>Only the left eyeball was collected</td><td>Export both</td></tr>
+        <tr><td>Unreal's automatic import lost the likeness</td><td>It rebuilds the face its own way</td><td>A script places every point directly</td></tr>
+        <tr><td>The "exact fit" switch smoothed my face by up to 1.7 mm</td><td>It works the opposite way to what was assumed</td><td>Flip it: at most 0.002 mm off</td></tr>
+        <tr><td>Custom hair vanished, with no error</td><td>Unreal drops it without several detail levels</td><td>Add the levels</td></tr>
+        <tr><td>I had a female body under my shirt</td><td>On that slider, negative is male</td><td>Look without the shirt, then fix the sign</td></tr>
+        <tr><td>Later: grey eyes, sitting 40 cm too high</td><td>The old tests only checked the Blender scene</td><td>Open the exported file and look at it</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p>By 4 December I was standing in Unreal at a full two metres, in a checked shirt, navy trousers and loafers. The clothes were the easy part to like. That character and its body are Unreal MetaHuman work, not FaceFF 3D's own output; FaceFF 3D's own bodies came later, on 23 December.</p>
+  <figure>
+    <img src="img/outfit.jpg" alt="The finished character, fully dressed, from four angles">
+    <figcaption><b>Two metres of me.</b> Four views, one outfit, no missing eyes.</figcaption>
+  </figure>
+  <h3>The rogues' gallery</h3>
+  <p>A case study that shows only the good renders is an advertisement. Here are some of my other selves. Please do not make eye contact with number 15.</p>
+  <div class="gallery">
+    <figure><img src="img/f01.jpg" alt="Head with a painted-on hairline"><figcaption>1. The hairline</figcaption></figure>
+    <figure><img src="img/f02.jpg" alt="Head with a crooked smirk"><figcaption>2. The smile</figcaption></figure>
+    <figure><img src="img/f03.jpg" alt="Head with furious eyebrows"><figcaption>3. Angry</figcaption></figure>
+    <figure><img src="img/f04.jpg" alt="Head with a wide unblinking stare"><figcaption>4. The stare</figcaption></figure>
+    <figure><img src="img/f05.jpg" alt="Head with grey teeth through the lips"><figcaption>5. Teeth</figcaption></figure>
+    <figure><img src="img/f06.jpg" alt="Head with a hoodie shadow baked into the skin"><figcaption>6. Hoodie head</figcaption></figure>
+    <figure><img src="img/f07.jpg" alt="Patchy textured head"><figcaption>7. Patchwork</figcaption></figure>
+    <figure><img src="img/f08.jpg" alt="Head with a single strand of hair down the forehead"><figcaption>8. One strand</figcaption></figure>
+    <figure><img src="img/f09.jpg" alt="Back of a head with a see-through skull cap"><figcaption>9. Bonus skull</figcaption></figure>
+    <figure><img src="img/f10.jpg" alt="Side view with dark eyes"><figcaption>10. Black eyes</figcaption></figure>
+    <figure><img src="img/f11.jpg" alt="Close-up of melted-looking eyelids"><figcaption>11. Melted lids</figcaption></figure>
+    <figure><img src="img/f12.jpg" alt="A face texture laid out flat like a mask"><figcaption>12. The mask</figcaption></figure>
+    <figure><img src="img/f13.jpg" alt="A face texture flattened wide"><figcaption>13. Flattened</figcaption></figure>
+    <figure><img src="img/f14.jpg" alt="Two misaligned faces overlaid, giving four eyes"><figcaption>14. Four eyes</figcaption></figure>
+    <figure><img src="img/f15.jpg" alt="Bald head with blank white eyes"><figcaption>15. Nobody home</figcaption></figure>
+  </div>
+</section>
+
+<section id="science" class="fresh">
+  <h2><span class="no"><span>Chapter 8</span></span>Testing my own claims, which was a mistake I recommend</h2>
+  <p>You cannot measure likeness against a real person unless you know the real shape of their head, and I did not. So on 14 December I made 20 synthetic faces whose shapes are known exactly, fitted them from different sets of pictures, and measured the error in millimetres. No image generator, no real people, nowhere to hide.</p>
+  <div class="chart">
+    <h4>Average distance from the true face</h4>
+    <p>20 made-up heads, millimetres, shorter is better</p>
+    <div class="bar base" title="2.46 mm"><span>Do nothing: untouched starting head</span><div class="track"><div class="fill" style="--w:74%"></div><em>2.46</em></div></div>
+    <div class="bar" title="2.03 mm"><span>One front picture</span><div class="track"><div class="fill" style="--w:61%"></div><em>2.03</em></div></div>
+    <div class="bar bad" title="2.77 mm"><span>Three nearly-front pictures (worse than nothing)</span><div class="track"><div class="fill" style="--w:83%"></div><em>2.77</em></div></div>
+    <div class="bar" title="1.99 mm"><span>Front and both three-quarters</span><div class="track"><div class="fill" style="--w:60%"></div><em>1.99</em></div></div>
+    <div class="bar" title="2.04 mm"><span>Those three plus both profiles</span><div class="track"><div class="fill" style="--w:61%"></div><em>2.04</em></div></div>
+    <div class="bar" title="1.96 mm"><span>Nearly-front pictures, after the fix</span><div class="track"><div class="fill" style="--w:59%"></div><em>1.96</em></div></div>
+  </div>
+  <p>Three findings, and I liked none of them:</p>
+  <ol>
+    <li><b>Extra views did not clearly beat one good front picture.</b> 1.99 against 2.03 is a rounding error in a nice coat.</li>
+    <li><b>Three almost-identical pictures were worse than not fitting at all.</b> Tiny disagreements between them turned into millimetres of false depth. This one was fixable, and was fixed within a day: the same heads then gave 1.96 mm, which is not an independent test.</li>
+    <li><b>Profiles barely entered the fit.</b> The tracker reads a true side view as a partial turn, so the picture that should settle depth mostly shrugs.</li>
+  </ol>
+  <p>I also tried Google's learned head model as a shortcut. On the same kind of test it landed at 1.71 mm against 1.44 for doing nothing and 1.27 for FaceFF 3D. That test leans towards my own head family, so I treat it as a reason not to switch yet, and nothing more.</p>
+
+  <h3>The day my day-one head beat me</h3>
+  <p>On 21 December I ran the newest code on my own three photos and compared it, blind, with the head saved on 1 December. Three weeks of progress. Surely.</p>
+  <figure class="text">
+    <img src="img/sheet21.jpg" alt="Two rows of three views of a head: the old version on top and the new version below">
+    <figcaption><b>Top: day one, streaks and all. Bottom: newest code.</b> Reviewers preferred the top row, 6 against 5, and said the new one was "long and narrow". The new fit also had 10 faces inside out, hidden deep in the mouth and nose.</figcaption>
+  </figure>
+  <p>The cause was a feature I had added to help near-front photos. On the built-in heads it helps. On my custom character half of it switched on and half did not, and the face came out long, narrow and folded inside. Turning that one setting off gave zero folded faces and reversed the verdict, 6 against 5, though that gap is inside the reviewers' noise and my chin still sat too far back. The lesson: "better on average, on my test heads" is a very different sentence from "better on you".</p>
+  <div class="da">
+    <h4>Devil's advocate: "If your own tests say it barely helps, why ship it?"</h4>
+    <p>Because it seems to help, a little: on made-up heads one front picture takes the average error from 2.46 to 2.03 mm (a small, uncertain gain), the head arrives rigged and textured, and hand pins let you correct what the automatic pass gets wrong. What I will not do is promise that feeding it more AI pictures guarantees a likeness. I looked. It does not.</p>
+  </div>
+</section>
+
+<section id="results" class="fresh">
+  <h2><span class="no"><span>Chapter 9</span></span>Results</h2>
+  <div class="stats text">
+    <div><b>300+</b><span>saved changes, 1 to 24 December</span></div>
+    <div><b>57k</b><span>lines of add-on code, up from about 2,200</span></div>
+    <div><b>142</b><span>of 143 automated tests passed on 24 December; the last ran over its time limit and passed alone</span></div>
+    <div><b>92</b><span>of 97 benchmark features built and auto-tested</span></div>
+  </div>
+  <h3>What works today</h3>
+  <ul>
+    <li>A head from one or more pictures, with pins for correction and a map of where the fit is unsure.</li>
+    <li>Photo textures with hair and lighting removed and gaps filled.</li>
+    <li>Real eyeballs, a hair library, 52 expression shapes, a face skeleton, bodies with sliders.</li>
+    <li>Export to Godot, Unreal, FBX, GLB and OBJ, with whole characters checked in Godot and Unreal 5.8.</li>
+    <li>A photo checker that tells you your selfie is the problem before you waste an evening.</li>
+  </ul>
+  <h3>How alike is it?</h3>
+  <div class="tablewrap">
+    <table>
+      <thead><tr><th>Checkpoint</th><th class="n">Likeness</th><th>Notes</th></tr></thead>
+      <tbody>
+        <tr><td>1 December, first fitting tool</td><td class="n">4 / 10</td><td>Recognisable from the front only</td></tr>
+        <tr><td>4 December, my Unreal character</td><td class="n">5.4 / 10</td><td>MetaHuman work, not FaceFF 3D's own output. Median of three reviewers; front 6.0, three-quarter 6.2, profile 6.0</td></tr>
+        <tr><td>25 December, a new character for the website</td><td class="n">7 / 10</td><td>Seven reference pictures, many hand rounds; scored before the last colour pass</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p class="note">The third row is a different person from different pictures with different reviewers. It shows what the pipeline plus patient correction can reach. It does not show that the same head climbed from 4 to 7.</p>
+  <p>On 4 December, the measured width of my head matched the photos, yet the reviewers kept saying "wide jowly jaw". Fixing the shading and the neck colour moved their scores more than moving geometry did. Your brain does not read a face with a ruler. Mine certainly does not.</p>
+  <figure class="text">
+    <img src="img/face.jpg" alt="Front portrait of the newest character, clean shaven with dark swept hair">
+    <figcaption><b>The newest head, 25 December,</b> built for the website from seven reference pictures. My feedback on an earlier round, preserved without mercy: "That looks nothing like the actual person. The hair is amazing."</figcaption>
+  </figure>
+  <figure>
+    <img src="img/site.jpg" alt="The FaceFF 3D website: a large 3D head rising from a pink reflective lake between arches">
+    <figcaption><b>Where it lives now.</b> A website prototype, not yet published, where the head rises out of a lake. Restraint was considered.</figcaption>
+  </figure>
+</section>
+
+<section id="lessons" class="fresh">
+  <h2><span class="no"><span>Chapter 10</span></span>What I learned</h2>
+  <h3>What went well</h3>
+  <ul>
+    <li><b>Fresh reviewers beat proud builders.</b> A judge who has not seen the work in progress has no sunk cost to protect.</li>
+    <li><b>Check pictures for everything.</b> Most of the bugs worth having were visible in one image and invisible in the numbers.</li>
+    <li><b>Writing down the failures.</b> This document was possible because the project log records what broke, with figures.</li>
+  </ul>
+  <h3>What went wrong</h3>
+  <ul>
+    <li><b>I built breadth before likeness.</b> Hair, eyes, skeleton and export all advanced while the one thing people notice, "is that him?", stayed stubborn.</li>
+    <li><b>I trusted proxies.</b> Pixel misses, passing tests and a tidy Blender scene all said yes while the face said no.</li>
+    <li><b>I wrote claims faster than I checked them.</b> The notes once said nothing had been copied from the benchmark plugin's open code. Fifteen files had been, which its licence allows. The wording and credits were corrected.</li>
+  </ul>
+  <h3>Where I got lucky</h3>
+  <ul>
+    <li>The reviewer that overwrote my original session also noticed, kept a copy and put it back.</li>
+    <li>The female body was hidden under a shirt, not shipped in a cutscene.</li>
+  </ul>
+  <h3>If I started again on Monday</h3>
+  <ol>
+    <li>Get one person with a scanned, known head shape on day one, and keep some photos back for judging.</li>
+    <li>Fix the measure of success before building the thing it measures.</li>
+    <li>Look at the exported file, in the engine, every time.</li>
+    <li>Allow one new idea per week. (I will not do this. It is included for realism.)</li>
+  </ol>
+  <p class="pull">A face is the one object everyone on Earth is already an expert in. That is a brutal user base.</p>
+</section>
+
+<section id="next">
+  <h2><span class="no"><span>Chapter 11</span></span>What is still open</h2>
+  <p>I would rather tell you than pretend.</p>
+  <div class="tablewrap">
+    <table>
+      <thead><tr><th>Open item</th><th>Why it matters</th></tr></thead>
+      <tbody>
+        <tr><td>True likeness on a real person with a known head shape</td><td>Without it, nothing here proves a head looks like anyone</td></tr>
+        <tr><td>Depth: chin, nose, the side of the face</td><td>Pictures say little about depth; side pins still do the heavy lifting</td></tr>
+        <tr><td>Webcam and video animation on a real face</td><td>Only tried on rendered heads and a video file</td></tr>
+        <tr><td>Real-mouse testing of the whole panel</td><td>Much of it has only been driven by script</td></tr>
+        <tr><td>Asking a generator for missing angles, end to end</td><td>The prompt writer exists; that round trip has not been run</td></tr>
+        <tr><td>Release: package size (289 MB developer build), name, legal details</td><td>Nothing is publicly released yet</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p>Would I do it again? Obviously. I now know an unreasonable amount about eyelids, I have a two metre digital twin with good trousers, and there is exactly one problem left, which happens to be the interesting one.</p>
+  <p class="lead">So: is it me? Not yet. Ask again after the next iteration. There is always a next iteration; that is rather the trouble.</p>
+  <details>
+    <summary>Appendix: the timeline, for people who like dates</summary>
+    <div class="tablewrap">
+      <table>
+        <thead><tr><th>Date</th><th>Milestone</th></tr></thead>
+        <tbody>
+          <tr><td>Before 1 December</td><td>Hand-built game character, on its 31st revision by 1 December</td></tr>
+          <tr><td>1 December</td><td>FaceFit written, renamed Face-Off (now FaceFF 3D); foundation phase; first review: FAIL</td></tr>
+          <tr><td>2 December</td><td>Parity, likeness tools, texture, expressions, eyes, hair</td></tr>
+          <tr><td>3 to 4 December</td><td>Export, easier start, MetaHuman character in Unreal, body and clothes</td></tr>
+          <tr><td>14 December</td><td>Finishing pass; experiment on 20 made-up faces</td></tr>
+          <tr><td>15 December</td><td>Near-front fit fixed</td></tr>
+          <tr><td>20 to 21 December</td><td>Learned head model trial; day-one head comparison</td></tr>
+          <tr><td>23 to 24 December</td><td>Side views, bodies and export finished; broader starting face added (the default skull measured 146 mm against a surveyed average of 153 mm for men)</td></tr>
+          <tr><td>25 December</td><td>New website character and website prototype</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </details>
+</section>
+
+<p style="text-align:center">Written and built by <strong>Gamal Sheridan</strong>.</p>
+<footer>
+  <p><b>Sources.</b> The figures come from the project's own history, review reports, experiment data and build logs, and from the first prototype's handover notes. Pictures are real output of the tool and of the Unreal work; where a bug was re-created to show it, the caption says so.</p>
+  <p><b>Pictures of people.</b> The real photos are of the author. The multi-angle reference views of the author are AI-made; the hoodie and smiling photos are real. Several screenshots use a default test head, and the website character is the author too.</p>
+  <p><b>Credits.</b> Starting heads from MakeHuman (CC0). Face tracking by MediaPipe (Apache 2.0). Benchmark and some reused open-source Python: KeenTools FaceBuilder (GPL v3). Photo metadata by ExifRead (BSD). Hair styles by the MakeHuman project, Elvaerwyn, Mindfront, WojackOWL, culturalibre, punkduck, MargaretToigo, Cortu, grinsegold, sonntag78, RehmanPolanski, littleright, faydaen and WDG (CC0 and CC-BY). MetaHuman is Epic Games' system.</p>
+</footer>
+</main>
+<script>
+(function(){
+  var bar=document.querySelector('.progress');
+  var links=[].slice.call(document.querySelectorAll('.rail a'));
+  var secs=links.map(function(a){return document.querySelector(a.getAttribute('href'));});
+  function tick(){
+    var h=document.documentElement;
+    bar.style.width=(100*h.scrollTop/Math.max(1,h.scrollHeight-h.clientHeight))+'%';
+    var on=-1;
+    secs.forEach(function(s,i){ if(s.getBoundingClientRect().top<h.clientHeight*0.4) on=i; });
+    links.forEach(function(a,i){ a.classList.toggle('on',i===on); });
+  }
+  addEventListener('scroll',tick,{passive:true}); addEventListener('resize',tick); tick();
+  addEventListener('beforeprint',function(){ document.querySelectorAll('details').forEach(function(d){d.open=true;}); });
+})();
+</script>
+</body>
+</html>

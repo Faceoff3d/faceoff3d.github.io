@@ -1,0 +1,612 @@
+<!DOCTYPE html>
+<!--  (•ิ_•ิ)  Research from Gamal Sheridan's desk. Footnotes included, raised eyebrow free of charge. -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="author" content="Gamal Sheridan">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#e7d0da">
+<meta name="description" content="Web edition of a paper on accessible, editable 3D heads made from ordinary pictures, and their risks.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='15' fill='%23f3eef0'/%3E%3Ccircle cx='16' cy='16' r='8' fill='%234f8f8a'/%3E%3Ccircle cx='16' cy='16' r='3.6' fill='%23120c14'/%3E%3Ccircle cx='13' cy='13' r='1.6' fill='%23fff'/%3E%3C/svg%3E">
+<title>FaceFF 3D research: likeness from ordinary pictures</title>
+<style>
+:root{
+  --paper:#fbf8fb; --card:#ffffff; --tint:#f3edf5;
+  --ink:#2c1f38; --soft:#645773; --line:#e3d9e8;
+  --red:#c7342b; --plum:#5b4b8a; --amber:#d9a100; --teal:#1d7474;
+  --display:"Sitka Display","Sitka Heading","Iowan Old Style","Palatino Linotype",Georgia,serif;
+  --body:"Segoe UI Variable Text","Segoe UI",system-ui,-apple-system,sans-serif;
+  --mono:"Cascadia Mono",Consolas,ui-monospace,monospace;
+  --text-w:700px;
+  color-scheme:light;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+body{margin:0;background:var(--paper);color:var(--ink);font:17px/1.66 var(--body);overflow-x:hidden}
+img{display:block;max-width:100%;height:auto}
+a{color:var(--plum);text-underline-offset:3px}
+a:focus-visible,summary:focus-visible{outline:2px solid var(--red);outline-offset:3px}
+
+/* reading progress and chapter rail */
+.progress{position:fixed;left:0;top:0;height:3px;width:0;background:var(--red);z-index:20}
+.rail{position:fixed;top:50%;transform:translateY(-50%);left:22px;width:190px;display:none;font-size:13px;line-height:1.3}
+.rail ol{list-style:none;margin:0;padding:0;border-left:1px solid var(--line)}
+.rail a{display:block;padding:6px 0 6px 16px;color:var(--soft);text-decoration:none;position:relative}
+.rail a::before{content:"";position:absolute;left:-4.5px;top:50%;width:8px;height:8px;margin-top:-4px;border-radius:50%;background:var(--paper);border:1px solid var(--soft)}
+.rail a:hover{color:var(--ink)}
+.rail a.on{color:var(--ink);font-weight:600}
+.rail a.on::before{background:var(--red);border-color:var(--red)}
+@media (min-width:1280px){.rail{display:block}}
+
+main{max-width:1040px;margin:0 auto;padding:0 24px}
+section{padding:56px 0 8px}
+.col, section>p, section>h3, section>h4, section>ul, section>ol, section>.da, section>.note, section>.pull, section>.step, section>.lesson, section>.tablewrap, section>details{max-width:var(--text-w);margin-left:auto;margin-right:auto}
+
+/* cover */
+header.cover{padding:64px 0 8px}
+.kicker{font:600 14px/1.4 var(--body);color:var(--red);margin:0 0 12px}
+h1{font:400 clamp(64px,12vw,148px)/.92 var(--display);margin:0;letter-spacing:-.02em}
+h1 .dot{color:var(--red)}
+.sub{font:italic 400 clamp(22px,3.2vw,34px)/1.3 var(--display);color:var(--soft);margin:18px 0 0;max-width:30ch}
+.byline{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:0;margin:36px 0 0;border-top:1px solid var(--ink);border-bottom:1px solid var(--line)}
+.byline div{padding:14px 18px 16px 0}
+.byline dt{font-size:13px;color:var(--soft)}
+.byline dd{margin:2px 0 0;font-size:15px;line-height:1.45}
+@media (max-width:760px){.byline{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+/* headings */
+h2{font:400 clamp(32px,4.6vw,50px)/1.1 var(--display);margin:0 auto 20px;max-width:var(--text-w);letter-spacing:-.01em;text-wrap:balance}
+h2 .no{display:flex;align-items:center;font:600 13px/1 var(--body);color:var(--soft);margin:0 0 16px;letter-spacing:0}
+h2 .no::before{content:"";order:0;width:11px;height:11px;border-radius:50%;background:var(--red);flex:none}
+h2 .no::after{content:"";order:1;height:2px;width:48px;background:var(--amber);flex:none}
+h2 .no span{order:2;margin-left:10px}
+h3{font:600 26px/1.25 var(--display);margin-top:48px;margin-bottom:10px;text-wrap:balance}
+h4{font-size:17px;margin-top:28px;margin-bottom:4px}
+p{margin:0 auto 18px}
+section>ul,section>ol{margin-bottom:22px;padding-left:22px}
+li{margin-bottom:8px}
+.lead{font:400 22px/1.55 var(--display)}
+
+/* short version */
+.short{background:var(--ink);color:#f6f0f8;border-radius:18px;padding:34px 36px;margin:40px auto 0}
+.short h2{color:#fff;font-size:32px;margin:0 0 6px;max-width:none}
+.short>p{color:#cdbfd8;margin:0 0 20px}
+.short dl{margin:0;display:grid;grid-template-columns:160px 1fr;gap:14px 24px}
+.short dt{font:600 18px/1.4 var(--display);color:#ffb3a9}
+.short dd{margin:0}
+@media (max-width:640px){.short{padding:26px 22px}.short dl{grid-template-columns:1fr;gap:4px}.short dd{margin-bottom:14px}}
+
+/* figures */
+figure{margin:30px auto 34px}
+figure img{width:100%;border-radius:12px;background:var(--tint)}
+figcaption{font-size:14px;line-height:1.5;color:var(--soft);margin-top:10px;max-width:var(--text-w)}
+figcaption b{color:var(--ink);font-weight:600}
+.text{max-width:var(--text-w)}
+.hero figure{margin-top:36px}
+.row{display:grid;gap:18px;margin:30px auto 34px;align-items:start}
+.row figure{margin:0}
+.r2{grid-template-columns:repeat(2,minmax(0,1fr))}
+.r3{grid-template-columns:repeat(3,minmax(0,1fr))}
+@media (max-width:700px){.r3{grid-template-columns:repeat(2,minmax(0,1fr))}.r2{grid-template-columns:1fr}}
+@media (max-width:480px){.r3{grid-template-columns:1fr}}
+/* on a phone, keep the tall screenshots from filling the whole screen each */
+@media screen and (max-width:480px){.row.phones{grid-template-columns:minmax(0,250px);justify-content:center}}
+
+.gallery{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px;margin:24px auto 10px}
+.gallery figure{margin:0}
+.gallery img{aspect-ratio:1;object-fit:cover;border-radius:8px}
+.gallery figcaption{font-size:12.5px;margin-top:6px}
+@media (max-width:760px){.gallery{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media (max-width:480px){.gallery{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+/* devil's advocate */
+.da{margin-top:30px;margin-bottom:34px;border:1px dashed var(--plum);border-radius:14px;padding:20px 24px 6px;background:var(--card)}
+.da h4{margin:0 0 8px;font:italic 600 19px/1.3 var(--display);color:var(--plum)}
+.da p{margin:0 0 14px}
+
+/* chapter snapshot: tried / broke / fixed */
+.step{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));margin-top:6px;margin-bottom:26px;border-top:2px solid var(--ink);background:var(--card)}
+.step div{padding:14px 16px 6px;border-bottom:1px solid var(--line)}
+.step div+div{border-left:1px solid var(--line)}
+.step b{display:block;font:600 16px/1.3 var(--display);margin-bottom:6px}
+.step div:nth-child(2) b{color:var(--red)}
+.step div:nth-child(3) b{color:var(--teal)}
+.step p{font-size:15px;line-height:1.5;margin:0 0 8px}
+@media (max-width:640px){.step{grid-template-columns:1fr}.step div+div{border-left:0}}
+
+.pull{font:italic 400 clamp(24px,3.4vw,32px)/1.35 var(--display);margin-top:36px;margin-bottom:36px;padding-left:22px;border-left:4px solid var(--red)}
+.pull cite{display:block;font:normal 14px/1.5 var(--body);color:var(--soft);margin-top:10px}
+.note{font-size:14.5px;line-height:1.55;color:var(--soft);background:var(--tint);border-radius:10px;padding:14px 18px;margin-bottom:24px}
+
+/* tables */
+.tablewrap{overflow-x:auto;margin-top:22px;margin-bottom:26px}
+table{border-collapse:collapse;width:100%;font-size:15px;line-height:1.45}
+th,td{text-align:left;padding:10px 12px 10px 0;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-weight:600;border-bottom:1px solid var(--ink)}
+td.n,th.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap;padding-left:8px}
+@media screen and (max-width:480px){table{font-size:12.5px}th,td{padding-right:6px}td.n,th.n{padding-left:2px}}
+
+/* numbers */
+.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:0;margin:28px auto;border-top:1px solid var(--line)}
+.stats div{padding:18px 16px 16px 0;border-bottom:1px solid var(--line)}
+.stats b{display:block;font:400 42px/1 var(--display);font-variant-numeric:lining-nums}
+.stats span{display:block;font-size:13.5px;color:var(--soft);margin-top:8px;line-height:1.4}
+@media (max-width:640px){.stats{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+.swap{display:flex;align-items:baseline;gap:18px;flex-wrap:wrap;justify-content:center;margin:30px auto;font-family:var(--display)}
+.swap .was{font-size:46px;color:var(--soft);text-decoration:line-through;text-decoration-color:var(--red)}
+.swap .now{font-size:76px;line-height:1}
+.swap small{font:14px var(--body);color:var(--soft);width:100%;text-align:center}
+
+/* charts */
+.chart{max-width:var(--text-w);margin:30px auto 34px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:22px 24px}
+.chart h4{margin:0 0 2px;font:600 20px/1.3 var(--display)}
+.chart>p{font-size:14px;color:var(--soft);margin:0 0 16px}
+.bar{display:grid;grid-template-columns:220px 1fr;gap:14px;align-items:center;margin:9px 0;font-size:14px;line-height:1.35}
+.bar .track{display:flex;align-items:center;gap:8px}
+.bar .fill{height:18px;background:var(--plum);border-radius:0 4px 4px 0;width:var(--w)}
+.bar.bad .fill{background:var(--red)}
+.bar.base .fill{background:#a89bb4}
+.bar em{font-style:normal;font-variant-numeric:tabular-nums;white-space:nowrap}
+@media (max-width:620px){.bar{grid-template-columns:1fr;gap:3px}}
+.cols{display:flex;align-items:flex-end;gap:6px;height:170px;border-bottom:1px solid var(--soft);margin-top:30px}
+.cols div{flex:1;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;height:100%}
+.cols i{display:block;width:100%;max-width:46px;background:var(--plum);border-radius:4px 4px 0 0;height:var(--h)}
+.cols .peak i{background:var(--red)}
+.cols b{font-weight:500;font-size:13px;margin-bottom:3px}
+.days{display:flex;gap:6px;font-size:12px;color:var(--soft);margin-top:6px}
+.days span{flex:1;text-align:center}
+
+/* pipeline */
+.pipe{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:22px;margin:30px auto;counter-reset:p;max-width:960px}
+.pipe div{position:relative;background:var(--card);border:1px solid var(--line);border-top:3px solid var(--teal);border-radius:4px 4px 10px 10px;padding:14px 13px;font-size:14px;line-height:1.45}
+.pipe div+div::before{content:"";position:absolute;left:-16px;top:26px;width:8px;height:8px;border-top:2px solid var(--teal);border-right:2px solid var(--teal);transform:rotate(45deg)}
+.pipe b{display:block;font:600 17px/1.3 var(--display);margin-bottom:6px}
+@media (max-width:820px){.pipe{grid-template-columns:1fr;gap:10px}.pipe div+div::before{display:none}}
+
+.verdict{max-width:var(--text-w);margin:26px auto;background:var(--ink);color:#f6f0f8;border-radius:12px;padding:22px 26px;font-family:var(--mono);font-size:14.5px;line-height:1.9}
+.verdict strong{display:block;font:600 24px/1.3 var(--display);color:#ffb3a9;margin-bottom:8px}
+.verdict .g{display:grid;grid-template-columns:110px 60px;gap:0 10px}
+.verdict q{display:block;margin-top:10px;color:#cdbfd8}
+
+details{margin-top:18px;margin-bottom:24px}
+summary{cursor:pointer;font-weight:600}
+details>*:not(summary){margin-top:12px}
+
+footer{border-top:1px solid var(--ink);margin-top:64px;padding:28px 0 72px;font-size:14px;line-height:1.6;color:var(--soft)}
+footer p{max-width:var(--text-w)}
+
+@media print{
+  @page{size:A4;margin:14mm 13mm 16mm}
+  body{background:#fff;font-size:10.5pt;line-height:1.55;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  .rail,.progress{display:none}
+  main{padding:0;max-width:none}
+  header.cover{padding-top:0}
+  h1{font-size:72pt}
+  .byline{grid-template-columns:repeat(4,minmax(0,1fr))}
+  section{padding:24px 0 0}
+  section.fresh{break-before:page}
+  h2{font-size:25pt}
+  h3{font-size:16pt;margin-top:24px}
+  h2,h3,h4{break-after:avoid}
+  h2{break-inside:avoid}
+  figure,.row,.da,.step,.chart,.verdict,.short,.pull,.stats,.pipe,table,tr,.gallery,.gallery figure,.swap{break-inside:avoid}
+  th,td{padding-top:5px;padding-bottom:5px}
+  #results figure img{max-height:104mm;width:auto;margin:0 auto}
+  details table{break-inside:auto}
+  details>summary{break-after:avoid}
+  figure{margin:16px auto 20px}
+  .row{margin:16px auto 20px}
+  .row.phones{max-width:600px}
+  .hero img{max-height:92mm;width:auto;margin:0 auto}
+  .r2{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .r3{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .step{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .short dl{grid-template-columns:140px 1fr;gap:10px 20px}
+  .short dd{margin:0}
+  .pipe{grid-template-columns:repeat(5,minmax(0,1fr));gap:14px}
+  .pipe div{font-size:8.8pt;padding:9px}
+  .pipe div+div::before{left:-11px}
+  .gallery{grid-template-columns:repeat(5,minmax(0,1fr))}
+  .stats{grid-template-columns:repeat(4,minmax(0,1fr))}
+  .bar{grid-template-columns:190px 1fr;gap:10px}
+  details>summary{list-style:none}
+}
+
+/* web pages inside the FaceFF 3D site */
+html,body{overflow-wrap:break-word}
+.back{padding:18px 0 0;font-size:14.5px}
+.back a{display:inline-block;padding:9px 16px;border:1px solid var(--line);border-radius:999px;background:var(--card);color:var(--ink);text-decoration:none}
+@media (max-width:480px){main{padding:0 14px}}
+@media screen and (max-width:360px){.swap .now{font-size:58px}.swap .was{font-size:36px}.short{padding:22px 16px}.da,.chart{padding-left:14px;padding-right:14px}}
+@media print{.back,footer a{display:none}}
+
+h1.paper{font-size:clamp(30px,5.4vw,58px);line-height:1.08;letter-spacing:-.01em;text-wrap:balance}
+.who{margin:22px 0 22px;border-top:1px solid var(--ink);border-bottom:1px solid var(--line);padding:12px 0}
+header.cover,.toc,.refs,#abstract,#decl,footer{max-width:var(--text-w);margin-left:auto;margin-right:auto}
+header.cover{padding-top:36px}
+section>ul,section>ol,section>h4{max-width:var(--text-w);margin-left:auto;margin-right:auto}
+.toc ol{list-style:none;padding:0;columns:2 260px}
+.wide table{min-width:560px}
+.tablewrap{max-width:var(--text-w)}
+.tablewrap:focus-visible{outline:2px solid var(--red)}
+.refs p{font-size:14.5px;line-height:1.5;padding-left:2em;text-indent:-2em;margin-bottom:10px;overflow-wrap:anywhere}
+footer{margin-top:48px}
+@media print{.wide table{min-width:0;font-size:8.5pt}.tablewrap{overflow:visible}td{overflow-wrap:anywhere}h1.paper{font-size:24pt}table{break-inside:auto}tr{break-inside:avoid}.toc{display:none}.refs p{font-size:8.5pt}}
+</style>
+</head>
+<body>
+<main>
+<nav class="back"><a href="../index.html">&larr; Back to FaceFF 3D</a></nav>
+
+<header class="cover">
+  <p class="kicker">Research paper, web edition</p>
+  <h1 class="paper">Likeness from ordinary pictures: the need for accessible, editable 3D heads, and its risks</h1>
+  <p class="sub">I built a tool, then sat down to ask whether anyone needs it. The tool was not consulted.</p>
+  <p class="who">By Gamal Sheridan &middot; 24 December 2026</p>
+  <p class="note"><b>About this version.</b> This is the web edition. It says what the academic version says in a looser voice, with the same tables, citations and references. The academic version is the reference one: if the two ever seem to disagree, believe the sober one. One untimed estimate of mine is left out of this edition until somebody has timed it.</p>
+  <p class="note"><b>Conflict of interest, before anything else.</b> I develop FaceFF 3D, the tool examined here, so I have an interest in concluding that such a tool is needed. To help you discount for that, the paper keeps four things apart: what was measured by us (FaceFF 3D's own tests on computer-made faces), what was published by others (at the depth read), our inference (reasoning that no source states) and what is planned, not done.</p>
+</header>
+
+<details class="toc">
+  <summary>Contents</summary>
+  <ol>
+    <li><a href="#abstract">Abstract</a></li>
+    <li><a href="#s1">1 Introduction</a></li>
+    <li><a href="#s2">2 Method</a></li>
+    <li><a href="#s3">3 Who needs a likeness from pictures</a></li>
+    <li><a href="#s4">4 Today's routes and their cost</a></li>
+    <li><a href="#s5">5 Risks and safeguards</a></li>
+    <li><a href="#s6">6 Where FaceFF 3D fits, and its limits</a></li>
+    <li><a href="#s7">7 Discussion, limitations and conclusion</a></li>
+    <li><a href="#refs">References</a></li>
+    <li><a href="#decl">AI-use statement and declarations</a></li>
+  </ol>
+</details>
+
+<section id="abstract">
+  <div class="short">
+    <h2>Abstract</h2>
+    <p>The part that has to behave.</p>
+    <p>You can commission, scan or generate a 3D head that resembles a particular person, and a growing number of tools build one from ordinary pictures. I ask whether an accessible, editable photo-to-head tool is still needed, what it could help with and what it risks. This is a structured narrative review of studies, preprints, official texts and makers' own pages read on 24 and 25 December 2026, combined with tests of one such tool, FaceFF 3D, which I develop.</p>
+    <p>Among the fields reviewed, experimental support for self-likeness is strongest in virtual reality, but that work used scanning or many-image capture, not a handful of photographs. For health, accessibility, heritage and forensic uses, we found no published example showing that a head fitted from a few photographs meets the need. Paid and free routes exist, including a low-cost Blender add-on whose seller describes a very similar function. Reported artist times range from under an hour to months, for different deliverables, and no study found measures what a fitted starting head saves.</p>
+    <p>The defensible gap is narrow: fitting the user's own mesh, processing on the user's computer, open-source code, game-engine export and a reported fit error, taken together. On 20 made-up faces, added views did not clearly improve on one front picture. In the version first tested, three near-frontal pictures gave a worse head on average than no fit (2.77 against 2.46 mm). After a change made in response, the same heads gave 1.96 mm, which is not an independent test.</p>
+    <p>The risks include non-consensual 3D likenesses, spoofing of face authentication and uneven accuracy across faces, and no safeguard reviewed is sufficient alone. Such a tool is justified as an open, inspectable starting point for consenting, non-clinical and non-forensic work. Its likeness to real people remains unproven.</p>
+  </div>
+</section>
+
+<section id="s1">
+  <h2><span class="no"><span>Section 1</span></span>Introduction: whose head is this, anyway?</h2>
+  <p class="lead">People turn up as 3D heads in games, virtual reality (VR), film production, therapy research and museum work. When a head has to resemble a particular person, somebody has to capture or model that likeness. Somebody usually sends an invoice.</p>
+  <p>Studio capture can be elaborate. In 2018 a press report said the full service of one high-end scanning facility can cost a million dollars (Winick, 2018). At the other end, vendors' apps and headsets capture likenesses for their own platforms (2K, 2026; Apple, n.d.), and paid add-ons and services build heads from a few photographs (KeenTools, n.d.; Reallusion, n.d.; Superhive, n.d.).</p>
+  <p>So the question is whether a tool that a person can run, inspect and correct fills a gap that matters, and whether filling it does more good than harm. I split that into four questions, because one big question is very good at never getting answered.</p>
+  <ol>
+    <li><b>RQ1.</b> Who needs a 3D likeness made from pictures, and how strong is the evidence in each field?</li>
+    <li><b>RQ2.</b> What do today's options cost in money, equipment, time, skill and data, and what do they leave out?</li>
+    <li><b>RQ3.</b> What are the risks (consent and data protection, impersonation and deepfakes, uneven accuracy across faces), and which safeguards have evidence behind them?</li>
+    <li><b>RQ4.</b> Where could a free, local, editable-head tool help, and where could it not?</li>
+  </ol>
+  <p>The case studied is FaceFF 3D: a Blender 5.0 extension with a command line, licensed GPL-3.0-or-later, that runs on 64-bit Windows. It fits a built-in or user-supplied head mesh to photographs (section 6).</p>
+  <div class="da">
+    <h4>Devil's advocate: "You built the thing. Of course you will find it is needed."</h4>
+    <p>A very reasonable suspicion, and the reason the conflict of interest sits at the top of the page in bold. The conclusion is a narrow one, and you should still check it.</p>
+  </div>
+</section>
+
+<section id="s2">
+  <h2><span class="no"><span>Section 2</span></span>Method: how I went looking (and where I did not)</h2>
+  <p>This is a structured narrative review, not a systematic review. There was no registered protocol, exhaustive database query, second human screener or formal quality appraisal. So when I say something was not found, it means a limited search did not produce it, and nothing grander.</p>
+  <h3>Search</h3>
+  <p>Searching and reading were done on 24 December 2026 (artist time, 25 December), using a general web search service (US results), direct page reads, the public interfaces of Europe PMC, NCBI E-utilities, Crossref, OpenAlex and Semantic Scholar, and arXiv, ERIC, publisher, standards-body, government and company pages. Scopus, Web of Science, IEEE Xplore and the ACM Digital Library were not searched directly, and no non-English literature was searched systematically. More than 100 recorded queries covered who needs a likeness, sensitive uses, costs and tools, risk and law, and accuracy and the case against. Separate AI checkers then re-opened the cited sources. Some could not be opened again, and claims that rest on them are marked or narrowed.</p>
+  <h3>Selection</h3>
+  <p>In: peer-reviewed studies, labelled preprints, official texts, standards, established and specialist press, and makers' own pages for facts about their own products. Out: encyclopaedias, AI-generated summaries, forum posts (except two labelled ones on artist time) and items seen only as titles or search summaries. Sites that refused automated access were not worked around. A claim from an abstract-only source goes no further than the abstract.</p>
+  <h3>Our own measurements</h3>
+  <p>The main experiment (experiment A, 14 December 2026) used 20 computer-made heads of known shape, with no real person and no image generator. An earlier diagnostic (4 December 2026) used six made-up heads and older code. The same developer side built the tool and ran both, and neither has been independently replicated. Marking your own homework is a fine tradition; just know that is what this is.</p>
+</section>
+
+<section id="s3">
+  <h2><span class="no"><span>Section 3</span></span>Who needs a likeness from pictures</h2>
+  <p>Field by field, then. Picture a queue of desperate people, and here is who is actually standing in it.</p>
+
+  <h3>3.1 Games</h3>
+  <p>NBA 2K27's companion app offers a revised phone face scan (2K, 2026), and Electronic Arts has announced, for a later update of EA SPORTS FC 27, a face scan that places the player's likeness on their in-game character (Electronic Arts, 2026). These are makers' statements without usage figures.</p>
+  <p>The evidence that players want a realistic self is thin and partly contrary. In a survey of 125 undergraduate gamers, 68 said they tended to create an idealised avatar, 30 a completely different one and only 27 a realistic one (Loewen et al., 2021). Apparently, given the chance to be anyone, plenty of people decline to be themselves. No published example found: a study showing that independent developers or modders lack likeness heads.</p>
+
+  <h3>3.2 Film, television and animation</h3>
+  <p>High-end digital doubles depend on heavy capture, with scans taking up to two days and yielding several terabytes (Winick, 2018). A head fitted from a few photographs is no substitute.</p>
+  <p>Performers' likenesses are also protected by contract. Under the 2023 agreement covering US television and theatrical work, producers need consent to create and use a digital replica (SAG-AFTRA, 2023). The union's 2026 agreement, ratified in June 2026 (Associated Press &amp; Dalton, 2026), states in its referendum booklet that replicas made from a production's own photography, without scanning, receive the same protections (SAG-AFTRA, 2026).</p>
+  <p>No published example found: low-budget producers asking for photo-based heads. Background characters and stylised animation are our hypothesis, not a finding.</p>
+
+  <h3>3.3 Education and training</h3>
+  <p>In three studies, people who saw a virtual version of themselves being rewarded, punished or running went on to exercise more than those in comparison conditions (Fox &amp; Bailenson, 2009; abstract read).</p>
+  <p>When avatar heads were modelled from face photographs for public-speaking practice, anxiety did not differ significantly in the first study (n = 82). In the second (n = 105), a different-looking face gave about 14% lower anxiety on one measure, a body-sensation questionnaire, after adjustment for covariates, but not on state anxiety; a self-resembling face raised the sense of self-presence (Aymerich-Franch et al., 2014).</p>
+  <p>A study of 45 students in VR counselling training found no significant effect of avatar customisation, using a character editor rather than photographs (Evangelou et al., 2025). And if the goal is to show a real instructor, video already does that: meta-analyses of 35 studies found a small gain in retention from a visible instructor and none in transfer (Beege et al., 2023). The verdict for this field is "mixed", which is academic for "please do not build a business plan on it".</p>
+
+  <h3>3.4 Virtual reality and telepresence</h3>
+  <p>Here the case gets interesting. Individually scanned avatars raised body ownership and presence over generic ones (Waltemate et al., 2018; abstract read), and a second team reported stronger ownership for photorealistic personalised avatars among 20 scanned participants (Salagean et al., 2023; abstract read). In real work meetings, 14 people rated realistic avatars' nonverbal behaviour as more appropriate and useful than cartoon avatars', with an effect of exposure order (Dobre et al., 2022).</p>
+  <p>Two cautions, before anyone gets excited. First, people can dislike their own likeness. Among 22 participants, their own digital double was rated significantly eerier than an unknown person's, and the authors report that participants consistently did not like their avatars, especially realistic ones (Liu et al., 2025; preprint version read).</p>
+  <p>Second, the positive results did not use a handful of photographs. Cheaper capture has been tested. A method using two smartphone videos was judged similarly to a 94-camera rig by 45 students (Bartl et al., 2021). A smartphone method using 105 images came close to a 106-camera rig on self-similarity (5.69 against 5.85 on a 7-point scale; generic avatar 2.69) but gave significantly lower body ownership (4.10 against 4.79) (Menzel et al., 2025). As handfuls go, 105 images is a generous one.</p>
+  <p>Sparser input is less studied. A generated cartoon avatar from one phone photograph, with user corrections, scored higher on self-similarity than generic and self-configured avatars and was rated eerier than the generic one (Hartfill et al., 2026; 30 participants). A study reports that a full-body avatar built from one image was rated higher on similarity and embodiment than image- or video-based mesh baselines, without comparing it with scanning (Song et al., 2026; abstract read). Two targeted searches found no study that compares a head fitted from a handful of photographs with a scanned head on embodiment.</p>
+  <p>Demand also has limits. Apple's headset captures the wearer's likeness itself (Apple, n.d.). Microsoft retired its Mesh service and removed the 3D meeting view from Teams (Microsoft, 2025), and Meta announced it would discontinue Horizon Workrooms as a standalone app in February 2026 (Hayden, 2026). Neither source attributes this to avatar likeness, so I will not either, however tidy the story would be.</p>
+
+  <h3 id="s35">3.5 Health and therapy</h3>
+  <p>Phone capture for facial prostheses is a real research line, but it is not template fitting from a few pictures. A method paper describes mobile-device photogrammetry for a patient's facial prosthesis (Salazar-Gamarra et al., 2016; abstract read), and a pilot with five volunteers compared noses reconstructed from phone video with laser scans (Matsuo et al., 2020; abstract read).</p>
+  <p>The closest published analogue to fitting from single photographs gives reason for caution. A statistical face model fitted to 2D photographs of 100 multiracial subjects averaged 2.68 mm from 3D scans; nose error was 4.8 mm for East Asian against 2.4 mm for Caucasian subjects, and some errors exceeded clinical limits (Fishman et al., 2021; abstract read).</p>
+  <p>In the AVATAR2 randomised trial (345 participants with psychosis), avatar therapy reduced voice-related distress at 16 weeks (Cohen's d = 0.38 and 0.58 for two formats), no longer significantly at 28 weeks (Garety et al., 2024). Its faces were generated in face-design software and adjusted, so the trial cannot show what a likeness would contribute. Confronting a perpetrator's photograph animated as a 2D deepfake has been piloted with only two people (van Minnen et al., 2022; abstract read).</p>
+
+  <h3>3.6 Accessibility</h3>
+  <p>Identity matters in assistive communication. In one participant's speech neuroprosthesis, the voice was built from a recording made before her injury, while the face was a ready-made avatar character she selected from several candidates; the paper does not describe fitting it to her own face (Metzger et al., 2023).</p>
+  <p>Scanning is harder for people who cannot keep still: a review suggests smartphones may be less suitable than single-shot scanners for children and uncooperative patients (Quinzi et al., 2022). That is no evidence that photograph fitting would do better.</p>
+  <p>For signing avatars, a study of American Sign Language users (191 in its abstract; its group statistics give 184) found human signers preferred to motion-captured avatars, and those to synthesised ones; photorealism was not manipulated (Quandt et al., 2022). The World Federation of the Deaf and the World Association of Sign Language Interpreters caution against using signing avatars to replace human signers (WFD &amp; WASLI, 2018). No published example found: a photo-derived likeness head tested with users of communication aids.</p>
+
+  <h3>3.7 Heritage, memorial and forensics</h3>
+  <p>The best-known testimony "avatar" project shows 2D video of recorded answers, not a modelled head (USC Shoah Foundation, n.d.). A design-scenario study of conversational simulations of the dead recommends mutual consent, transparency and ways to retire them (Hollanek &amp; Nowaczyk-Basińska, 2024; abstract read); applying this to a silent 3D head is our extrapolation. No published example found: a museum or memorial project building a historical person's head from photographs alone.</p>
+  <p>In forensics, a survey concludes that strict requirements leave the role of 3D face reconstruction in evidence unclear (La Cava et al., 2023; preprint version read). A preliminary experiment by an overlapping team, with 25 test identities, reported verification gains with two reconstruction methods, losses with a third and further gains from fusing scores (La Cava et al., 2024; preprint, accepted at an ECCV 2024 workshop). A tool in which an operator can drag the shape toward an expected person is unsuitable for identification (our inference).</p>
+</section>
+
+<section id="s4">
+  <h2><span class="no"><span>Section 4</span></span>Today's routes and their cost</h2>
+  <p class="lead">There are many ways to get a head. They differ mainly in what they want from you: money, patience, your face on somebody else's server, or all of the above.</p>
+  <p>The table compares routes as read on 24 December 2026. None of the pages read gives an independent measurement of how like the person its head is. "Not stated" means that the page read did not say, not that the feature is absent. Prices change often. Figures marked "unconfirmed" were read once and could not be re-opened.</p>
+  <div class="tablewrap wide" tabindex="0"><table><thead><tr><th>Route</th><th>Price, currency, tax</th><th>What goes in</th><th>What it leaves out or requires</th></tr></thead><tbody><tr><td>Commissioned artist</td><td>No likeness-head price found</td><td>As agreed</td><td>Terms depend on the contract</td></tr><tr><td>Studio scan (Ten24, n.d.)</td><td>GBP 4,000 + VAT call-out, at least 10 head scans, off-site</td><td>Person present</td><td>Mesh not animation-ready</td></tr><tr><td>FaceBuilder (KeenTools, n.d.)</td><td>USD 191.88 a year or 19.99 a month (freelancer); 699 a year (studio); excluding tax</td><td>Several photos, or one</td><td>No user’s own mesh; subscription</td></tr><tr><td>Headshot 3 (Reallusion, n.d.)</td><td>$199 list (currency not named), tax not stated; needs Character Creator 5 (bundle $329)</td><td>One photo or a mesh</td><td>Prices are for Windows licences; optional AI image features use paid points</td></tr><tr><td>MetaHuman (Epic Games, n.d.-a, n.d.-b, n.d.-c)</td><td>Free below a revenue threshold (unconfirmed)</td><td>A mesh, so photos need a further step</td><td>Cloud rigging and texturing; MetaHuman topology</td></tr><tr><td>MetaPerson (Avatar SDK, n.d.-a, n.d.-b)</td><td>First avatar free; company plan USD 800 a month, tax not stated</td><td>One selfie</td><td>Cloud service</td></tr><tr><td>HeadForge (Superhive, n.d.)</td><td>One-time; USD 57.85 and 59 shown (unconfirmed), tax not stated</td><td>5 to 8 photos (seller; unconfirmed)</td><td>No accuracy figure seen; own-mesh fitting not stated</td></tr><tr><td>MPFB (MakeHuman Community, n.d.)</td><td>Free</td><td>Sliders</td><td>No photo fitting stated</td></tr><tr><td>Meshroom, COLMAP (AliceVision, n.d.; COLMAP, n.d.)</td><td>Free</td><td>Many photos</td><td>Face topology and rig left to the user (inference)</td></tr><tr><td>Meshy (Meshy, n.d.-a)</td><td>USD 0 to 70 a month, tax not stated</td><td>An image</td><td>Free outputs under CC BY 4.0 (Meshy, n.d.-a); uploads stored (Meshy, n.d.-b)</td></tr><tr><td>Tripo (Tripo, n.d.)</td><td>Free tier (non-commercial) to USD 90 a month (unconfirmed)</td><td>An image</td><td>Cloud service</td></tr><tr><td>DECA, MICA research code</td><td>Free for non-commercial use (Y. Feng, n.d.; Zielonka, n.d.)</td><td>One image</td><td>Commercial use needs a separate licence</td></tr></tbody></table></div>
+
+  <h3>4.1 Money</h3>
+  <p>The nearest official figure is a wage: the US median for special effects artists and animators was USD 49.06 an hour in May 2025 (U.S. Bureau of Labor Statistics, n.d.). We found no dependable published price for commissioning a likeness head.</p>
+  <p>Now the awkward part for my own side. Commercial tools are not expensive by professional standards, which is the strongest objection to any claim that likeness heads are unaffordable. It is weaker for a student or small project that cannot take on a subscription or a paid host program, but we found no data on how often that stops anyone.</p>
+  <p>MetaHuman's terms could not be reconciled, and these figures are unconfirmed. The licensing page gave free use under USD 1 million revenue (Epic Games, n.d.-c). The Unreal licence agreement, updated 10 December 2026, exempted from seat fees those under USD 10,000,000 (Epic Games, 2026). The Unreal licensing page showed USD 1,371.42 and, elsewhere, USD 1,850 a seat, and both thresholds (Epic Games, n.d.-d). Check the current agreement. That is a lot of numbers for one set of terms.</p>
+
+  <h3>4.2 Equipment and skill</h3>
+  <p>Scanning needs the person present, so it cannot serve someone known only from existing pictures. Among 60 patients scanned with a phone or tablet depth sensor and compared with cone-beam CT, deviations above 3 mm occurred in the right orbital region in 68% of patients and at the right nostril wing in 45%, but in under 10% at the nose tip and bridge (Thurzo et al., 2022). A review of children's scanning gave mean accuracies of 0.087 to 0.860 mm for stationary stereophotogrammetry and 0.460 to 1.400 mm for smartphones (Quinzi et al., 2022). These describe sitting subjects, not reconstruction from ordinary photographs.</p>
+
+  <h3>4.3 Artist time</h3>
+  <p>"How long does it take to make a head?" Ask a room of artists and you get a room of answers. We found no controlled timing of artists making likeness heads. These figures cover different deliverables and do not form one scale, so please resist the urge to average them.</p>
+  <div class="tablewrap wide" tabindex="0"><table><thead><tr><th>Stage or route</th><th>Time stated</th><th>Source type and date</th></tr></thead><tbody><tr><td>Hand: head sculpt only</td><td>3 to 4 hours for average quality; within a week</td><td>Forum posts, 2017 (Popol, 2017; Biomag, 2017)</td></tr><tr><td>Hand: realistic head, no scan</td><td>Modelling and likeness 60 h, textures 30 h, shading 20 h, hair 12 h, morph targets 20 h</td><td>Individual artist’s rate page, undated (Aerni, n.d.)</td></tr><tr><td>Realistic hero character</td><td>25 to 48 working days, including retopology and UVs, texturing and rig; hair extra</td><td>Studio blog, 2026 (Shursha, 2026)</td></tr><tr><td>Principal game character, with concept</td><td>About 4 months, about 1 of them rigging and blend shapes</td><td>Art director interview, 2017 (Maximov, 2017)</td></tr><tr><td>Game character, traditional</td><td>About 100 hours, no source given</td><td>Conference professional paper, 2022 (Fijat et al., 2022)</td></tr><tr><td>Scan: retopology of a head</td><td>4 to 10 hours</td><td>Unsigned company guide, 2026 (Immersion 3D, 2026)</td></tr><tr><td>Scan to textured head with hair</td><td>One to several days</td><td>Scanning vendor, 2026 (Yovchev, 2026)</td></tr><tr><td>Scan-assisted game head</td><td>6 to 7 days, against an estimated 11 to 12 without scans</td><td>Studio interview, 2021 (Dubrovina, 2021)</td></tr><tr><td>MetaHuman with manual work</td><td>About 2 hours; 2 to 3 hours</td><td>Preprints, 2025 (Liu et al., 2025; Wang et al., 2025)</td></tr><tr><td>Imported mesh to MetaHuman</td><td>Under an hour</td><td>Press, 2022 (Smith, 2022)</td></tr><tr><td>Likeness MetaHuman, commissioned</td><td>1 day, $30</td><td>Sales listing, undated (Jamal, n.d.)</td></tr><tr><td>Automated avatar pipeline, many images</td><td>About 10 to 22 minutes to generate</td><td>Peer-reviewed (Bartl et al., 2021; Menzel et al., 2025)</td></tr><tr><td>Head from photographs, online service</td><td>Minutes (not timed by the reporter); no eyes, teeth, blend shapes or assembled rig</td><td>Trade press, 2026 (Beier, 2026)</td></tr></tbody></table></div>
+  <p>A studio and a freelancer put a hand-built head at days of work (Dubrovina, 2021; Aerni, n.d.). For MetaHuman and automated pipelines the reported times are hours or less, although Liu et al. (2025) state that truly realistic doubles still need much manual work. A tool that saves time against hand sculpting may save little against these routes.</p>
+  <p>No published example found: a study measuring the artist time saved by starting from an automatic head, or showing that clean-up cancelled the saving. Search words included "study time saved starting from automatically generated 3D head artist clean-up user study hours retopology" and "timed experiment artists edit automatically reconstructed face mesh versus sculpt from base mesh". (Search queries are the one literary form with no interest in your feelings.)</p>
+  <p>FaceFF 3D is meant as a pre-made starting canvas that an artist goes on editing. It does not produce a finished character: detail, hair, rigging and checking remain. In experiment A, finding face points and fitting one front picture took a median of 4.1 seconds (range 3.3 to 12.2; 20 made-up heads; one computer, load not recorded), excluding start-up, texture and hand pins. No timed trial exists, and likeness is not demonstrated.</p>
+  <p>A trial to settle this is planned, not done. Artists would make heads of the same consenting people with and without the tool, in counterbalanced order, until blind raters judged likeness to reach a threshold fixed in advance. Active minutes by stage, failures and abandonments would be recorded. It needs ethics approval. There is no result yet.</p>
+  <div class="da">
+    <h4>Devil's advocate: "4.1 seconds! Put that on the box."</h4>
+    <p>I would love to. It is 4.1 seconds to a fitted shape, with start-up, texture and hand pins left out, on made-up heads, on one computer. A starting line reached quickly is still a starting line.</p>
+  </div>
+
+  <h3>4.4 Measured accuracy from single images</h3>
+  <p>On the non-metrical NoW benchmark, the leading listed method had a median error of 0.76 mm, DECA 1.09 mm, and the unchanged average head of the FLAME model 1.21 mm (Max Planck Institute for Intelligent Systems, n.d.-b). Our reading is that much of the apparent accuracy comes from the average face. A sub-millimetre score also does not show that people would recognise the result.</p>
+  <p>The authors of MICA argue that self-supervised methods do not recover a face's true dimensions (Zielonka et al., 2022; abstract read). Much research code is restricted: FLAME's versions from 2017 to 2023 carry a non-commercial licence, except the separate FLAME 2023 Open model under CC BY 4.0 (Max Planck Institute for Intelligent Systems, n.d.-a).</p>
+
+  <h3>4.5 Data</h3>
+  <p>Cloud routes require a face to leave the computer. In 2019 the maker of FaceApp confirmed that photographs were processed in the cloud, which drew public concern (Newcomb, 2019). Users of the Lensa avatar app sued in 2023, alleging collection of facial geometry without the consent Illinois law requires; the maker called the claims baseless and the case was sent to arbitration without any finding of liability (The Fashion Law, 2023). In a 2023 survey of 5,101 US adults, 73% felt they had little or no control over data companies collect, though the pages read did not address face data (McClain et al., 2023).</p>
+</section>
+
+<section id="s5">
+  <h2><span class="no"><span>Section 5</span></span>Risks and safeguards</h2>
+  <p class="lead">This section is written straight. The harms in it happen to real people.</p>
+  <p>Nothing here is legal advice.</p>
+
+  <h3>5.1 Consent and data protection</h3>
+  <p>Under the General Data Protection Regulation (GDPR), a photograph of an identifiable person is personal data, but not automatically special-category biometric data; that category turns on specific technical processing for unique identification (Regulation (EU) 2016/679, 2016; European Data Protection Board [EDPB], 2020). Our inference is that fitting a mesh for appearance is probably not such processing; we found no decision on the point. Ordinary duties such as a lawful basis can still apply outside purely personal use, and the Regulation does not cover people who have died. In Illinois, the biometric privacy statute covers a scan of face geometry and excludes photographs, and a federal appeals court held that a face signature that cannot identify a person is not covered (<em>Zellmer v. Meta Platforms, Inc.</em>, 2024).</p>
+  <p>Newer rules mostly target publication or particular content. The EU AI Act defines "deep fake" as AI-generated or manipulated image, audio or video content that resembles existing persons, objects, places, entities or events and would falsely appear to a person to be authentic or truthful. It requires disclosure by those who deploy it, with lighter duties for evidently artistic or fictional work and an exclusion for purely personal activity (Regulation (EU) 2024/1689, 2024). Those duties applied from 2 August 2026. A 2026 amendment gave a transition, to 2 December 2026, only for machine-readable marking by systems already on the market, and added a prohibition on AI systems that generate non-consensual intimate material (Regulation (EU) 2026/1744, 2026). Whether a landmark-based mesh fitter is a generative AI system under the Act is open. Open-source status does not by itself remove the transparency duties.</p>
+  <p>The US TAKE IT DOWN Act criminalises knowingly publishing non-consensual intimate depictions, including computer-made ones (TAKE IT DOWN Act, 2025). In England and Wales it has been an offence since 6 February 2026 to create or request a purported intimate image of an adult without consent (Data (Use and Access) Act 2025). Tennessee's ELVIS Act reaches those who knowingly make available tools whose primary purpose or function is producing an identifiable individual's likeness without authorisation (Latham &amp; Watkins, 2024). Denmark introduced a bill in October 2026 against making realistic digital imitations of a person available without consent, with exceptions for satire and parody (Min, 2026). A company article reports its adoption on 3 December 2026 (ATAK Nordic, 2026); the parliament's page refused access, so this rests on a secondary report.</p>
+
+  <h3>5.2 Impersonation and abuse</h3>
+  <p>The closest documented misuse involves 3D likenesses. In 2019 journalists reported that hobbyists using a VR program, with a tool that generated a 3D face from a photograph, made sexual avatars of celebrities and, in some cases, of former partners or acquaintances without consent (Cole &amp; Maiberg, 2019). Community rules forbade real names and photographs but allowed celebrity likenesses under nicknames. This is one newsroom's evidence about 2019; we found no independent investigation or prevalence measurement.</p>
+  <p>Photograph-built 3D faces can also defeat some authentication. In a 2016 experiment with 20 volunteers, textured 3D models shown on a VR display passed all five commercial systems when built from an indoor photograph taken by the researchers; with social-media photographs the success rates were 85%, 80%, 70%, 55% and 0% (Y. Xu et al., 2016). The systems are old, and infrared sensing would have stopped the attack as built.</p>
+  <p>Most reported harm needs no 3D head. Fraudsters took about EUR 55 million by posing as a French minister using a silicone mask on video calls (Marlowe, 2019; Agence France-Presse [AFP], 2020). Hong Kong police reported a HK$200 million loss to a deepfake video conference (AFP, 2024), and Spain sanctioned the spread of AI-made nude images of schoolgirls (Hedgecoe, 2025). In a survey of over 16,000 people in ten countries, 2.2% reported being victims of synthetic intimate imagery (Umbach et al., 2024; abstract of the preprint read).</p>
+  <p>Alarm should be proportionate. An analysis of 78 election-related deepfakes found that half showed no intent to deceive (Kapoor &amp; Narayanan, 2024; not peer reviewed), and others argue that fears about AI and misinformation are overstated (Simon et al., 2023). Neither concerns intimate abuse or fraud. Our inference is that a local head fitter adds little to the dominant 2D harms, but its exported head could be posed, rendered and animated by others.</p>
+
+  <h3>5.3 Uneven accuracy across faces</h3>
+  <p>Face models inherit the people they were built from. A widely cited 3D model trained on 9,663 scans was 82% White and 3% Black by its authors' count, and an earlier common model used 200 subjects (Booth et al., 2016). On synthetic images, reconstruction methods showed much larger skin-colour errors for some skin types; a balanced method narrowed but did not remove the gap (H. Feng et al., 2022). Evidence on shape is weaker: a preprint reports systematic age-related bias but only preliminary evidence for gender and ethnicity (Shilova et al., 2026; abstract read).</p>
+  <p>FaceFF 3D's automatic points come from Google's MediaPipe. Its model card reports near-equal landmark error for men and women, modest differences by skin type, and, across 17 geographical regions, errors from 2.06% to 3.27% of the distance between the eyes when tracking and 2.67% to 3.85% on a first frame, on data from the same source as the training data (Yan &amp; Grishchenko, 2022). It does not cover age or facial difference. An older landmark detector was significantly less accurate on 10 patients with facial palsy than on controls until retrained (Guarin et al., 2020; preprint version read).</p>
+  <p>FaceFF 3D's built-in heads derive from MakeHuman, and the authors of a body model using MakeHuman assets warn that its shape parameters encode the stereotypes of the artists who made them (Brégier et al., 2026; preprint, about bodies). A symmetry penalty such as FaceFF 3D's could smooth real asymmetry (our inference, untested). Hand pins allow correction, but we have not measured whether this closes any gap. Our 20-head test showed no visible difference by skin lightness or sex, in a sample of renders too small to detect modest differences.</p>
+
+  <h3 id="s54">5.4 Safeguards and what supports them</h3>
+  <p>The provenance standard itself states that it cannot tell whether content is true and depends on wide adoption (Coalition for Content Provenance and Authenticity [C2PA], n.d.). A US standards institute report finds that metadata and watermarks can often be removed, particularly with open-source models, and that no single technique is complete (National Institute of Standards and Technology [NIST], 2024). Pixel-level invisible watermarks can be removed by regenerating the image (Zhao et al., 2024; abstract read). Open-source detectors' performance fell by about half on deepfakes circulated in 2024 (Chandra et al., 2025; preprint, abstract read). In one open-source deepfake project, many members interviewed believed technical restrictions could be removed, while norms had some perceived effect (Widder et al., 2022). A GPL licence cannot add a condition such as "no likeness without consent" (Free Software Foundation, 2007).</p>
+  <p>Reasonable measures for a local tool are therefore modest: a plain consent notice, no bundled likenesses of real people, no upload by default, a note in exports that the head was fitted from photographs, and documentation that does not advertise impersonation. These are proposals, not features we claim FaceFF 3D has; local processing also removes any server-side filter or log.</p>
+</section>
+
+<section id="s6">
+  <h2><span class="no"><span>Section 6</span></span>Where FaceFF 3D fits, and its limits</h2>
+  <p class="lead">The section where the author talks about his own tool. Hold on to your pinch of salt.</p>
+
+  <h3 id="s61">6.1 What it does</h3>
+  <p>These statements come from the project's own files. FaceFF 3D moves control points on a head mesh until chosen vertices line up with points on the photographs, found by MediaPipe or placed by hand. A user's own mesh must stand upright and face a set direction; its topology, texture layout and expression shapes are kept. It bakes a texture and offers export settings for Godot, Unreal Engine, FBX, glTF, OBJ and MetaHuman; rigging after a MetaHuman export is untested.</p>
+  <p>It reports for each photograph the root-mean-square and largest distance, in pixels, between the fitted mesh points and their targets, and for the fit as a whole the number of faces turned inside out. Those pixel figures describe fit to the pictures given, not distance from the person's true shape. A head can agree beautifully with your photos and still not be you.</p>
+  <p>The add-on is stated to connect only to a helper program on the same computer. A source-code test checks for networking modules and non-local connections; it does not monitor traffic or examine third-party libraries, so local processing is a design claim partly checked. A user who sends photographs to an outside image generator for extra views, a step the project supports with written prompts, gives up that benefit.</p>
+  <p>The shopping list: FaceFF 3D needs Windows, Blender 5.0, a separately installed Python and Blender skill. It has no public release, so "accessible" describes an intention, and no user study has tested whether beginners succeed.</p>
+
+  <h3 id="s62">6.2 The narrow gap</h3>
+  <p>Among the products we checked, the gap lies in a combination of features: fitting the user's own mesh, processing on the user's computer, open source, engine export, no recurring fee and a reported fit error. FaceBuilder offers several-photo heads but states that custom meshes are not supported (KeenTools, n.d.). HeadForge's seller describes GPL-licensed, local, pin-assisted fitting with common export formats (Superhive, n.d.; read once, unconfirmed), so the overlap is large. So this is not an empty field.</p>
+  <p>The clearest difference we could identify is fitting a user's own mesh, and HeadForge's page does not settle whether it can do that. We installed and tested no other product, and no study we found counts people who hold their own mesh and want it to resemble a person.</p>
+
+  <h3 id="s63">6.3 What we measured</h3>
+  <p>In experiment A, 20 made-up heads of known shape (10 male, 10 female) were rendered and fitted automatically, without hand pins, with one code version. The error is the mean distance between fitted and true shape over the face region after the best shift, rotation and scaling, so head size is not scored.</p>
+  <div class="tablewrap wide" tabindex="0"><table><thead><tr><th>Views given to the fit</th><th>Mean face error (mm)</th><th>Heads closer than the untouched head</th></tr></thead><tbody><tr><td>None (untouched default head)</td><td>2.46</td><td>not applicable</td></tr><tr><td>One front picture</td><td>2.03</td><td>13 of 20</td></tr><tr><td>Three near-frontal (about 14 degrees apart)</td><td>2.77</td><td>5 of 20</td></tr><tr><td>Front and two exact three-quarter views</td><td>1.99</td><td>14 of 20</td></tr><tr><td>The above plus two exact profiles</td><td>2.04</td><td>14 of 20</td></tr><tr><td>Three-quarter views plus profiles of a deliberately altered head</td><td>2.06</td><td>13 of 20</td></tr></tbody></table></div>
+<p class="note">Measured by us, 14 December 2026, code commit 807a953. The altered head simulates a generator that loses identity; no image generator was run.</p>
+  <p>Three results are unfavourable. Brace accordingly.</p>
+  <ul>
+    <li><b>Extra views did not clearly help.</b> Front plus three-quarters differed from the front picture alone by -0.03 mm (95% CI -0.16 to +0.10).</li>
+    <li><b>Near-frontal pictures did harm on average in the version tested.</b> They gave 2.77 mm against 2.46 mm for no fit, worse on 15 of 20 heads (paired difference +0.31 mm, 95% CI -0.02 to +0.61, not significant after correction).</li>
+    <li><b>The gain over no fit is small and uncertain.</b> It was about 0.4 to 0.5 mm. After Holm correction across 17 comparisons, none of the five comparisons with the untouched head that were among them remained below p = .05. The gain came mainly from the ten heads furthest from the default, a pattern partly expected arithmetically.</li>
+  </ul>
+  <h4>Change made after the failure</h4>
+  <p>The near-frontal result led to a change in the code. Measured again on the same 20 heads, the front picture with two views about 14 degrees each way gave 1.96 mm instead of 2.77 mm. The project record gives the front picture alone (2.03 mm) and front plus three-quarters (1.99 mm) as unchanged. Because the change was made after seeing the failure on these very heads, this is not an independent test, and nothing was measured on real photographs.</p>
+  <p>Heads that are not built in have since been taken out of the near-frontal mode. The one-picture condition was run again on 20 December, after the guessed starting shape was dropped for single photographs, and gave 1.98 mm. The two five-view conditions were not rerun, and we found no record of any rerun on the present version.</p>
+  <p>The 4 December diagnostic, on six heads and older code, was worse: the automatic fit was on average further from the truth than the untouched head (2.79 against 2.03 mm). Different heads and code prevent direct comparison.</p>
+  <p>These are renders of variations on one base mesh, and the true shapes were mixed largely from the same shape controls the add-on can use to fit, which favours the tool. Nothing measured so far shows that a FaceFF 3D head looks like a real person, and supplying more AI-made pictures cannot be assumed to help.</p>
+  <div class="da">
+    <h4>Devil's advocate: "Surely more pictures means a better head."</h4>
+    <p>It sounds so obviously true that I resent having to report otherwise. On these made-up faces, added views did not clearly improve on one front picture. Feed it more if you like; just do not expect a promise from me.</p>
+  </div>
+</section>
+
+<section id="s7">
+  <h2><span class="no"><span>Section 7</span></span>Discussion, limitations and conclusion</h2>
+
+  <h3>7.1 Answers to the research questions</h3>
+  <p><b>RQ1, who needs it.</b> VR has the best experimental case; games show demand that platforms already serve; education is mixed; health has a real need that a few-photograph template fit cannot meet. For accessibility, low-budget film, heritage and memorial uses, we found no published example.</p>
+  <p><b>RQ2, what options cost and omit.</b> Routes run from free software to studio capture costing thousands of pounds. Some refuse the user's mesh, need the person present, upload faces or restrict commercial use. We saw no independent likeness measurement for any commercial head product, ours included. Reported artist time runs from under an hour to months, and none of it measures what an automatic head saves.</p>
+  <p><b>RQ3, risks and safeguards.</b> The risks are use of a face without consent, impersonation and uneven accuracy. Law increasingly addresses publication and intimate content, unevenly between places. Every safeguard reviewed has a known way round it or an unmeasured effect.</p>
+  <p><b>RQ4, where a free, local, editable tool helps.</b> It may help people who want to inspect and correct a head on their own mesh without sending pictures away, in consenting and low-stakes work. It does not help where measured accuracy, evidential reliability or proven likeness is required.</p>
+
+  <h3>7.2 The case against</h3>
+  <p>A sceptical reader can reasonably conclude that this tool is not needed. I cannot call that reader unfair. Automatic avatars can be judged as alike as expensively captured ones (Bartl et al., 2021), which weakens the case for costly capture, and photograph-generated avatars that users could correct raised self-similarity (Hartfill et al., 2026); neither isolates what hand correction of shape adds. For talking heads, video from a single image may make a mesh unnecessary (S. Xu et al., 2024; abstract read), although the same group later proposed a 3D version (S. Xu et al., 2025; abstract read).</p>
+  <p>A tool that lowers effort for legitimate users lowers it for abusers too.</p>
+  <p>Still, an open tool that reports its failures can be studied as a closed service cannot.</p>
+
+  <h3>7.3 Synthesis of the evidence</h3>
+  <p>This synthesis of published work and project tests is not user research: nobody was interviewed or observed, and the groups are possible users of unknown number. Themes, ratings and priorities are our inference.</p>
+  <ol>
+    <li>Likeness matters most clearly in VR embodiment (moderate evidence: Salagean et al., 2023; Waltemate et al., 2018; both abstract read), although capture was far richer than a few photographs and people can find their own double eerie (Liu et al., 2025).</li>
+    <li>Routes are plentiful; the gap is a combination of features (section 6.2), resting chiefly on vendors' claims. Yet paid tools are affordable to many, a low-cost add-on overlaps heavily (Superhive, n.d.; unconfirmed) and demand is unmeasured.</li>
+    <li>Evidence of likeness from a few photographs is weak: in our tests, added views did not clearly help, gains over no fit were small and uncertain, and benchmark scores owe much to the average face (section 4.4).</li>
+    <li>Misuse of 3D likenesses and spoofing are documented, thinly and in older work (Cole &amp; Maiberg, 2019; Y. Xu et al., 2016), although most reported harm needs no 3D head.</li>
+  </ol>
+  <div class="tablewrap wide" tabindex="0"><table><thead><tr><th>Insight and who it concerns</th><th>Opportunity for the tool</th><th>Strength of evidence</th></tr></thead><tbody><tr><td>VR developers: personal likeness may matter</td><td>Correctable starting head for consented prototypes</td><td>Indirect: scanned avatars</td></tr><tr><td>Own-mesh modellers may want pictures kept local</td><td>Fit that mesh on their computer</td><td>Demand unmeasured; local processing partly checked</td></tr><tr><td>Learners and researchers: inspectable method</td><td>Teach camera fitting and pins; offer readable code</td><td>Our inference only</td></tr><tr><td>All users can misread an automatic fit</td><td>A mesh to correct by hand; explain the report</td><td>Tests on made-up faces; benefit of pins untested</td></tr><tr><td>People depicted risk misuse</td><td>Consent and export safeguards</td><td>Misuse documented nearby; effect of safeguards unmeasured</td></tr></tbody></table></div>
+  <p>Recommendations, in priority order.</p>
+  <ol>
+    <li>Test likeness on real, consenting people before claiming it, because nothing measured so far concerns a real face.</li>
+    <li>Keep limits visible, with the measures in section 5.4, because harm falls on people who never chose the tool. It should not be used for prostheses, surgery, measurement or diagnosis; identification or evidence; therapy without clinical oversight and validation; or any likeness of a person who has not agreed, or of a dead person without the family's and rights holders' consent.</li>
+    <li>State what the fit report does not measure (section 6.1) and that AI-made views may not help.</li>
+    <li>Develop own-mesh fitting first, the clearest difference found, ahead of uses with no published demand.</li>
+  </ol>
+  <p>And the things nobody knows yet, each with the study that would find out:</p>
+  <div class="tablewrap wide" tabindex="0"><table><thead><tr><th>Open question</th><th>Study that would answer it</th></tr></thead><tbody><tr><td>Does a few-photograph head look like the person?</td><td>Planned, not done: consenting volunteers, real photographs, a reference scan, held-back photographs, comparison with a paid service and HeadForge, blind likeness ratings and timed tasks, after ethics approval</td></tr><tr><td>Do hand pins help equally across faces?</td><td>Fits with and without pins, volunteers varied in age, sex, skin tone and facial difference (ethics approval)</td></tr><tr><td>Does a fitted head embody as well as a scanned one?</td><td>Within-subject VR experiment (ethics approval)</td></tr><tr><td>Who wants this, and can beginners use it?</td><td>Interviews with modellers and small developers; beginner usability sessions (ethics approval may be needed)</td></tr><tr><td>Does the near-frontal change hold?</td><td>All experiment A conditions on new made-up heads with present code (no participants)</td></tr><tr><td>Does a fitted starting head save artist time?</td><td>The timed trial in section 4.3 (ethics approval); result empty</td></tr></tbody></table></div>
+
+  <h3>7.4 Limitations</h3>
+  <p>The list of ways I could be wrong, which I have tried not to enjoy writing. The review did not search the major subscription databases directly, relied on two days of reading and drew many web sources through a tool that extracts and summarises pages. Some studies were read only as abstracts, and some figures could not be re-opened. The references were checked by AI agents, not by a person. Vendor facts are vendors' claims, and artist times are largely self-reports. Much evidence comes from adjacent situations: scanned avatars for photo-fitted ones, clinical scanning for ordinary photographs, general deepfakes for head models. The author has a conflict of interest, and our experiments use made-up faces.</p>
+
+  <h3>7.5 Conclusion</h3>
+  <p>So, do we need it? The need for an accessible, editable photo-to-head tool is real in a narrow sense and unproven in a broad one. Alternatives are plentiful, and our measurements do not show that FaceFF 3D yields a recognisable likeness. It should be developed, if at all, as an open, inspectable starting point for consenting users that states what it cannot do, and be tested on real people before any claim about likeness is made.</p>
+  <p class="lead">"If at all" is an awkward phrase to park next to your own project. It stays in.</p>
+</section>
+
+<section id="refs" class="refs">
+  <h2>References</h2>
+  <p>2K. (2026, August 19). <em>NBA 2K27 introduces NBA 2K HQ: The official companion app for players on the go</em>. <a href="https://newsroom-anz.2k.com/news/nbar-2k27-introduces-nbar-2k-hq-the-official-companion-app-for-players-on-the-go" rel="noopener noreferrer">https://newsroom-anz.2k.com/news/nbar-2k27-introduces-nbar-2k-hq-the-official-companion-app-for-players-on-the-go</a></p>
+  <p>Aerni, M. (n.d.). <em>Estimated timelines for completion and rates</em>. Retrieved December 25, 2026, from <a href="http://mataerni.com/estimates1" rel="noopener noreferrer">http://mataerni.com/estimates1</a></p>
+  <p>Agence France-Presse. (2020, September 9). Fraudsters who posed as French minister to steal €55 mil get jail terms. <em>Free Malaysia Today</em>. <a href="https://www.freemalaysiatoday.com/category/world/2020/09/09/fraudsters-who-posed-as-french-minister-to-steal-e55-mil-get-jail-terms" rel="noopener noreferrer">https://www.freemalaysiatoday.com/category/world/2020/09/09/fraudsters-who-posed-as-french-minister-to-steal-e55-mil-get-jail-terms</a></p>
+  <p>Agence France-Presse. (2024, February 5). Multinational loses HK$200 million to deepfake video conference scam, Hong Kong police say. <em>Hong Kong Free Press</em>. <a href="https://hongkongfp.com/2024/02/05/multinational-loses-hk200-million-to-deepfake-video-conference-scam-hong-kong-police-say/" rel="noopener noreferrer">https://hongkongfp.com/2024/02/05/multinational-loses-hk200-million-to-deepfake-video-conference-scam-hong-kong-police-say/</a></p>
+  <p>AliceVision. (n.d.). <em>AliceVision / Meshroom</em>. Retrieved December 24, 2026, from <a href="https://alicevision.org/" rel="noopener noreferrer">https://alicevision.org/</a></p>
+  <p>Apple. (n.d.). <em>Capture and edit your Persona on Apple Vision Pro</em>. Retrieved December 24, 2026, from <a href="https://support.apple.com/guide/apple-vision-pro/capture-your-persona-dev934d40a17/visionos" rel="noopener noreferrer">https://support.apple.com/guide/apple-vision-pro/capture-your-persona-dev934d40a17/visionos</a></p>
+  <p>Associated Press, &amp; Dalton, A. (2026, June 5). SAG-AFTRA approves a four-year contract with studios and streamers. <em>Fortune</em>. <a href="https://fortune.com/2026/06/05/sag-aftra-approves-four-year-contract-studios-streamers/" rel="noopener noreferrer">https://fortune.com/2026/06/05/sag-aftra-approves-four-year-contract-studios-streamers/</a></p>
+  <p>ATAK Nordic. (2026, December 9). <em>Deepfake-loven er vedtaget</em> [The deepfake law has been passed]. <a href="https://www.atak.dk/artikler/deepfake-loven-er-vedtaget-det-kan-du-kraeve-hvis-du-bliver-efterlignet/" rel="noopener noreferrer">https://www.atak.dk/artikler/deepfake-loven-er-vedtaget-det-kan-du-kraeve-hvis-du-bliver-efterlignet/</a></p>
+  <p>Avatar SDK. (n.d.-a). <em>Free 3D avatar maker: Create your avatar from a photo</em>. Retrieved December 24, 2026, from <a href="https://avatarsdk.com/avatar-maker/" rel="noopener noreferrer">https://avatarsdk.com/avatar-maker/</a></p>
+  <p>Avatar SDK. (n.d.-b). <em>Pricing (cloud)</em>. Retrieved December 24, 2026, from <a href="https://avatarsdk.com/pricing-cloud/" rel="noopener noreferrer">https://avatarsdk.com/pricing-cloud/</a></p>
+  <p>Aymerich-Franch, L., Kizilcec, R. F., &amp; Bailenson, J. N. (2014). The relationship between virtual self similarity and social anxiety. <em>Frontiers in Human Neuroscience, 8</em>, Article 944. <a href="https://doi.org/10.3389/fnhum.2014.00944" rel="noopener noreferrer">https://doi.org/10.3389/fnhum.2014.00944</a></p>
+  <p>Bartl, A., Wenninger, S., Wolf, E., Botsch, M., &amp; Latoschik, M. E. (2021). Affordable but not cheap: A case study of the effects of two 3D-reconstruction methods of virtual humans. <em>Frontiers in Virtual Reality, 2</em>, Article 694617. <a href="https://doi.org/10.3389/frvir.2021.694617" rel="noopener noreferrer">https://doi.org/10.3389/frvir.2021.694617</a></p>
+  <p>Beege, M., Schroeder, N. L., Heidig, S., Rey, G. D., &amp; Schneider, S. (2023). The instructor presence effect and its moderators in instructional video: A series of meta-analyses. <em>Educational Research Review, 41</em>, Article 100564. <a href="https://doi.org/10.1016/j.edurev.2023.100564" rel="noopener noreferrer">https://doi.org/10.1016/j.edurev.2023.100564</a></p>
+  <p>Beier, B. (2026, October 22). KeenFace: Familiar faces, less mesh housekeeping. <em>Digital Production</em>. <a href="https://digitalproduction.com/2026/10/22/keenface-photos-3d-heads/" rel="noopener noreferrer">https://digitalproduction.com/2026/10/22/keenface-photos-3d-heads/</a></p>
+  <p>Biomag. (2017, November 11). [Comment on the online forum post <em>How long does it take to create a character?</em>]. Polycount. <a href="https://forums.polycount.com/discussion/193616/how-long-does-it-take-to-create-a-character" rel="noopener noreferrer">https://forums.polycount.com/discussion/193616/how-long-does-it-take-to-create-a-character</a></p>
+  <p>Booth, J., Roussos, A., Zafeiriou, S., Ponniah, A., &amp; Dunaway, D. (2016). A 3D morphable model learnt from 10,000 faces. In <em>Proceedings of the IEEE Conference on Computer Vision and Pattern Recognition</em>. <a href="http://hdl.handle.net/10044/1/32345" rel="noopener noreferrer">http://hdl.handle.net/10044/1/32345</a></p>
+  <p>Brégier, R., Fiche, G., Bravo-Sánchez, L., Lucas, T., Armando, M., Weinzaepfel, P., Rogez, G., &amp; Baradel, F. (2026). <em>Human mesh modeling for Anny body</em> (Version 3) [Preprint]. arXiv. <a href="https://arxiv.org/html/2511.03589v3" rel="noopener noreferrer">https://arxiv.org/html/2511.03589v3</a></p>
+  <p>Chandra, N. A., Lee, H., Murtfeldt, R., Qiu, L., Karmakar, A., Tanumihardja, E., Farhat, K., Caffee, B., Lee, C., Choi, J., Paik, S., Kim, A., &amp; Etzioni, O. (2025). <em>Deepfake-Eval-2024: A multi-modal in-the-wild benchmark of deepfakes circulated in 2024</em> [Preprint]. arXiv. <a href="https://arxiv.org/abs/2503.02857" rel="noopener noreferrer">https://arxiv.org/abs/2503.02857</a></p>
+  <p>Coalition for Content Provenance and Authenticity. (n.d.). <em>C2PA explainer</em> (Version 2.2). Retrieved December 24, 2026, from <a href="https://spec.c2pa.org/specifications/specifications/2.2/explainer/Explainer.html" rel="noopener noreferrer">https://spec.c2pa.org/specifications/specifications/2.2/explainer/Explainer.html</a></p>
+  <p>Cole, S., &amp; Maiberg, E. (2019, November 19). ‘They can’t stop us:’ People are having sex with 3D avatars of their exes and celebrities. <em>VICE</em>. <a href="https://www.vice.com/en/article/they-cant-stop-us-people-are-having-sex-with-3d-avatars-of-their-exes-and-celebrities/" rel="noopener noreferrer">https://www.vice.com/en/article/they-cant-stop-us-people-are-having-sex-with-3d-avatars-of-their-exes-and-celebrities/</a></p>
+  <p>COLMAP. (n.d.). <em>License</em>. Retrieved December 24, 2026, from <a href="https://colmap.github.io/license.html" rel="noopener noreferrer">https://colmap.github.io/license.html</a></p>
+  <p>Data (Use and Access) Act 2025, c. 18, s. 138. <a href="https://www.legislation.gov.uk/ukpga/2025/18/section/138" rel="noopener noreferrer">https://www.legislation.gov.uk/ukpga/2025/18/section/138</a></p>
+  <p>Dobre, G. C., Wilczkowiak, M., Gillies, M., Pan, X., &amp; Rintel, S. (2022). Nice is different than good: Longitudinal communicative effects of realistic and cartoon avatars in real mixed reality work meetings. In <em>CHI Conference on Human Factors in Computing Systems Extended Abstracts</em>. ACM. <a href="https://doi.org/10.1145/3491101.3519628" rel="noopener noreferrer">https://doi.org/10.1145/3491101.3519628</a></p>
+  <p>Dubrovina, A. (2021, December 15). <em>Creating characters for Baldur’s Gate 3</em> [Interview by A. Sergeev]. 80.lv. <a href="https://80.lv/articles/creating-characters-for-baldur-s-gate-3" rel="noopener noreferrer">https://80.lv/articles/creating-characters-for-baldur-s-gate-3</a></p>
+  <p>Electronic Arts. (2026, December 9). <em>EA SPORTS FC 27: The Grounds developer notes – December</em>. <a href="https://www.ea.com/games/ea-sports-fc/fc-27/news/fc27-december-the-grounds-developer-notes" rel="noopener noreferrer">https://www.ea.com/games/ea-sports-fc/fc-27/news/fc27-december-the-grounds-developer-notes</a></p>
+  <p>Epic Games. (n.d.-a). <em>From mesh</em> [MetaHuman documentation]. Retrieved December 24, 2026, from <a href="https://dev.epicgames.com/documentation/en-us/metahuman/from-mesh" rel="noopener noreferrer">https://dev.epicgames.com/documentation/en-us/metahuman/from-mesh</a></p>
+  <p>Epic Games. (n.d.-b). <em>MetaHuman Creator Python scripting in Unreal Engine</em>. Retrieved December 24, 2026, from <a href="https://dev.epicgames.com/documentation/metahuman/metahuman-creator-python-scripting-in-unreal-engine" rel="noopener noreferrer">https://dev.epicgames.com/documentation/metahuman/metahuman-creator-python-scripting-in-unreal-engine</a></p>
+  <p>Epic Games. (n.d.-c). <em>MetaHuman licensing</em>. Retrieved December 24, 2026, from <a href="https://www.metahuman.com/license" rel="noopener noreferrer">https://www.metahuman.com/license</a></p>
+  <p>Epic Games. (n.d.-d). <em>Unreal Engine (UE5) licensing options</em>. Retrieved December 24, 2026, from <a href="https://www.unrealengine.com/license" rel="noopener noreferrer">https://www.unrealengine.com/license</a></p>
+  <p>Epic Games. (2026, December 10). <em>Unreal Engine end user license agreement</em>. <a href="https://www.unrealengine.com/eula/unrealengine" rel="noopener noreferrer">https://www.unrealengine.com/eula/unrealengine</a></p>
+  <p>European Data Protection Board. (2020). <em>Guidelines 3/2019 on processing of personal data through video devices</em> (Version 2.0). <a href="https://www.edpb.europa.eu/sites/default/files/files/file1/edpb_guidelines_201903_video_devices_en_0.pdf" rel="noopener noreferrer">https://www.edpb.europa.eu/sites/default/files/files/file1/edpb_guidelines_201903_video_devices_en_0.pdf</a></p>
+  <p>Evangelou, D., Mulders, M., &amp; Träg, K. H. (2025). Walking in virtual shoes: Can creating avatars in social virtual reality enhance counseling competence, presence, perspective taking, embodiment and engagement? In <em>Proceedings of the 22nd International Conference on Cognition and Exploratory Learning in Digital Age (CELDA 2025)</em> (pp. 143–150). <a href="https://files.eric.ed.gov/fulltext/ED677819.pdf" rel="noopener noreferrer">https://files.eric.ed.gov/fulltext/ED677819.pdf</a></p>
+  <p>Feng, H., Bolkart, T., Tesch, J., Black, M. J., &amp; Abrevaya, V. (2022). <em>Towards racially unbiased skin tone estimation via scene disambiguation</em> [Preprint of a paper accepted at ECCV 2022]. arXiv. <a href="https://arxiv.org/abs/2205.03962" rel="noopener noreferrer">https://arxiv.org/abs/2205.03962</a></p>
+  <p>Feng, Y. (n.d.). <em>DECA: License</em>. GitHub. Retrieved December 24, 2026, from <a href="https://github.com/yfeng95/DECA/blob/master/LICENSE" rel="noopener noreferrer">https://github.com/yfeng95/DECA/blob/master/LICENSE</a></p>
+  <p>Fijat, I., Milić Keresteš, N., &amp; Banjanin, B. (2022). Defining cost-effective workflow for a photorealistic 3D character based on a real person using a MetaHuman framework. In <em>Proceedings of the GRID 2022 symposium</em> (pp. 293–299). University of Novi Sad. <a href="https://doi.org/10.24867/GRID-2022-p31" rel="noopener noreferrer">https://doi.org/10.24867/GRID-2022-p31</a></p>
+  <p>Fishman, Z., Liu, J., Pope, J., Fialkov, J. A., &amp; Whyne, C. M. (2021). Validating 3D face morphing towards improving pre-operative planning in facial reconstruction surgery. <em>Computer Methods in Biomechanics and Biomedical Engineering: Imaging &amp; Visualization, 9</em>(5), 480–487. <a href="https://doi.org/10.1080/21681163.2020.1865839" rel="noopener noreferrer">https://doi.org/10.1080/21681163.2020.1865839</a></p>
+  <p>Fox, J., &amp; Bailenson, J. N. (2009). Virtual self-modeling: The effects of vicarious reinforcement and identification on exercise behaviors. <em>Media Psychology, 12</em>(1), 1–25. <a href="https://doi.org/10.1080/15213260802669474" rel="noopener noreferrer">https://doi.org/10.1080/15213260802669474</a></p>
+  <p>Free Software Foundation. (2007). <em>GNU General Public License</em> (Version 3). <a href="https://opensource.org/license/gpl-3-0" rel="noopener noreferrer">https://opensource.org/license/gpl-3-0</a></p>
+  <p>Garety, P. A., Edwards, C. J., Jafari, H., Emsley, R., Huckvale, M., Rus-Calafell, M., Fornells-Ambrojo, M., Gumley, A., Haddock, G., Bucci, S., McLeod, H. J., McDonnell, J., Clancy, M., Fitzsimmons, M., Ball, H., Montague, A., Xanidis, N., Hardy, A., Craig, T. K. J., &amp; Ward, T. (2024). Digital AVATAR therapy for distressing voices in psychosis: The phase 2/3 AVATAR2 trial. <em>Nature Medicine, 30</em>(12), 3658–3668. <a href="https://doi.org/10.1038/s41591-024-03252-8" rel="noopener noreferrer">https://doi.org/10.1038/s41591-024-03252-8</a></p>
+  <p>Guarin, D. L., Yunusova, Y., Taati, B., Dusseldorp, J. R., Mohan, S., Tavares, J., van Veen, M. M., Fortier, E., Hadlock, T. A., &amp; Jowett, N. (2020). Toward an automatic system for computer-aided assessment in facial palsy. <em>Facial Plastic Surgery &amp; Aesthetic Medicine, 22</em>(1), 42–49. <a href="https://doi.org/10.1089/fpsam.2019.29000.gua" rel="noopener noreferrer">https://doi.org/10.1089/fpsam.2019.29000.gua</a> (preprint version read: <a href="https://arxiv.org/pdf/1910.11497" rel="noopener noreferrer">https://arxiv.org/pdf/1910.11497</a>)</p>
+  <p>Hartfill, J., Bormann, F., Wolf, E., &amp; Steinicke, F. (2026). The influence of avatar generation and appearance on embodiment and user experience in virtual reality. <em>Frontiers in Virtual Reality, 7</em>. <a href="https://doi.org/10.3389/frvir.2026.1778843" rel="noopener noreferrer">https://doi.org/10.3389/frvir.2026.1778843</a></p>
+  <p>Hayden, S. (2026, January 16). Meta is deleting “Horizon Workrooms” next month as metaverse ambitions cool. <em>Road to VR</em>. <a href="https://roadtovr.com/meta-horizon-workrooms-discontinued-2026/" rel="noopener noreferrer">https://roadtovr.com/meta-horizon-workrooms-discontinued-2026/</a></p>
+  <p>Hedgecoe, G. (2025, November 7). Spain issues fine for AI-generated sexual images in landmark sanction. <em>The Irish Times</em>. <a href="https://www.irishtimes.com/world/europe/2025/11/07/spain-issues-fine-for-ai-generated-sexual-images-in-landmark-sanction" rel="noopener noreferrer">https://www.irishtimes.com/world/europe/2025/11/07/spain-issues-fine-for-ai-generated-sexual-images-in-landmark-sanction</a></p>
+  <p>Hollanek, T., &amp; Nowaczyk-Basińska, K. (2024). Griefbots, deadbots, postmortem avatars: On responsible applications of generative AI in the digital afterlife industry. <em>Philosophy &amp; Technology, 37</em>(2), Article 63. <a href="https://doi.org/10.1007/s13347-024-00744-w" rel="noopener noreferrer">https://doi.org/10.1007/s13347-024-00744-w</a></p>
+  <p>Immersion 3D. (2026, June 30). <em>Retopology workflow: Cleaning up scan meshes for real-time use</em>. <a href="https://immersion-3d.com/tech/retopology-workflow/" rel="noopener noreferrer">https://immersion-3d.com/tech/retopology-workflow/</a></p>
+  <p>Jamal, M. (n.d.). <em>Create MetaHuman from your photo</em> [Service listing]. Dribbble. Retrieved December 25, 2026, from <a href="https://dribbble.com/services/90290-create-metahuman-from-your-photo" rel="noopener noreferrer">https://dribbble.com/services/90290-create-metahuman-from-your-photo</a></p>
+  <p>Kapoor, S., &amp; Narayanan, A. (2024, December 13). <em>We looked at 78 election deepfakes. Political misinformation is not an AI problem</em>. Knight First Amendment Institute. <a href="https://knightcolumbia.org/blog/we-looked-at-78-election-deepfakes-political-misinformation-is-not-an-ai-problem" rel="noopener noreferrer">https://knightcolumbia.org/blog/we-looked-at-78-election-deepfakes-political-misinformation-is-not-an-ai-problem</a></p>
+  <p>KeenTools. (n.d.). <em>FaceBuilder for Blender</em>. Retrieved December 24, 2026, from <a href="https://keentools.io/products/facebuilder-for-blender" rel="noopener noreferrer">https://keentools.io/products/facebuilder-for-blender</a></p>
+  <p>La Cava, S. M., Concas, S., Tolosana, R., Casula, R., Orrù, G., Drahansky, M., Fierrez, J., &amp; Marcialis, G. L. (2024). <em>Exploring 3D face reconstruction and fusion methods for face verification: A case-study in video surveillance</em> [Preprint; accepted at an ECCV 2024 workshop]. arXiv. <a href="https://arxiv.org/html/2409.10481" rel="noopener noreferrer">https://arxiv.org/html/2409.10481</a></p>
+  <p>La Cava, S. M., Orrù, G., Drahansky, M., Marcialis, G. L., &amp; Roli, F. (2023). 3D face reconstruction: The road to forensics. <em>ACM Computing Surveys, 56</em>(3). <a href="https://doi.org/10.1145/3625288" rel="noopener noreferrer">https://doi.org/10.1145/3625288</a> (preprint version read: <a href="https://doi.org/10.48550/arXiv.2309.11357" rel="noopener noreferrer">https://doi.org/10.48550/arXiv.2309.11357</a>)</p>
+  <p>Latham &amp; Watkins. (2024, April 8). <em>The ELVIS Act: Tennessee shakes up its right of publicity law and takes on generative AI</em> (Client Alert No. 3244). <a href="https://www.lw.com/admin/upload/SiteAttachments/The-ELVIS-Act-Tennessee-Shakes-Up-Its-Right-of-Publicity-Law-and-Takes-On-Generative-AI.pdf" rel="noopener noreferrer">https://www.lw.com/admin/upload/SiteAttachments/The-ELVIS-Act-Tennessee-Shakes-Up-Its-Right-of-Publicity-Law-and-Takes-On-Generative-AI.pdf</a></p>
+  <p>Liu, S., Haque, K. I., &amp; Yumak, Z. (2025). “I don’t like my avatar”: Investigating human digital doubles. In <em>Proceedings of the 2025 18th ACM SIGGRAPH Conference on Motion, Interaction, and Games</em> (pp. 1–12). ACM. <a href="https://doi.org/10.1145/3769047.3769061" rel="noopener noreferrer">https://doi.org/10.1145/3769047.3769061</a> (preprint version read: <a href="https://arxiv.org/html/2509.17748v1" rel="noopener noreferrer">https://arxiv.org/html/2509.17748v1</a>)</p>
+  <p>Loewen, M. G. H., Burris, C. T., &amp; Nacke, L. E. (2021). Me, myself, and not-I: Self-discrepancy type predicts avatar creation style. <em>Frontiers in Psychology, 11</em>, Article 1902. <a href="https://doi.org/10.3389/fpsyg.2020.01902" rel="noopener noreferrer">https://doi.org/10.3389/fpsyg.2020.01902</a></p>
+  <p>MakeHuman Community. (n.d.). <em>MPFB</em>. Retrieved December 24, 2026, from <a href="https://static.makehumancommunity.org/mpfb.html" rel="noopener noreferrer">https://static.makehumancommunity.org/mpfb.html</a></p>
+  <p>Marlowe, L. (2019, September 27). How fraudster who wore silicone mask of French minister stole millions. <em>The Irish Times</em>. <a href="https://www.irishtimes.com/news/world/europe/how-fraudster-who-wore-silicone-mask-of-french-minister-stole-millions-1.4033043" rel="noopener noreferrer">https://www.irishtimes.com/news/world/europe/how-fraudster-who-wore-silicone-mask-of-french-minister-stole-millions-1.4033043</a></p>
+  <p>Matsuo, M., Mine, Y., Kawahara, K., &amp; Murayama, T. (2020). Accuracy evaluation of a three-dimensional model generated from patient-specific monocular video data for maxillofacial prosthetic rehabilitation: A pilot study. <em>Journal of Prosthodontics, 29</em>(8), 712–717. <a href="https://doi.org/10.1111/jopr.13219" rel="noopener noreferrer">https://doi.org/10.1111/jopr.13219</a></p>
+  <p>Max Planck Institute for Intelligent Systems. (n.d.-a). <em>FLAME model license</em>. Retrieved December 24, 2026, from <a href="https://flame.is.tue.mpg.de/modellicense.html" rel="noopener noreferrer">https://flame.is.tue.mpg.de/modellicense.html</a></p>
+  <p>Max Planck Institute for Intelligent Systems. (n.d.-b). <em>NoW: Non-metrical evaluation</em>. Retrieved December 24, 2026, from <a href="https://now.is.tue.mpg.de/nonmetricalevaluation.html" rel="noopener noreferrer">https://now.is.tue.mpg.de/nonmetricalevaluation.html</a></p>
+  <p>Maximov, A. (2017, February 23). <em>Art direction bootcamp: An expert roundtable Q&amp;A 2</em>. Game Developer. <a href="https://www.gamedeveloper.com/production/art-direction-bootcamp-an-expert-roundtable-q-a-2" rel="noopener noreferrer">https://www.gamedeveloper.com/production/art-direction-bootcamp-an-expert-roundtable-q-a-2</a></p>
+  <p>McClain, C., Faverio, M., Anderson, M., &amp; Park, E. (2023, October 18). <em>How Americans view data privacy</em>. Pew Research Center. <a href="https://www.pewresearch.org/internet/2023/10/18/how-americans-view-data-privacy/" rel="noopener noreferrer">https://www.pewresearch.org/internet/2023/10/18/how-americans-view-data-privacy/</a></p>
+  <p>Menzel, T., Wolf, E., Wenninger, S., Spinczyk, N., Holderrieth, L., Wienrich, C., Schwanecke, U., Latoschik, M. E., &amp; Botsch, M. (2025). Avatars for the masses: Smartphone-based reconstruction of humans for virtual reality. <em>Frontiers in Virtual Reality, 6</em>, Article 1583474. <a href="https://doi.org/10.3389/frvir.2025.1583474" rel="noopener noreferrer">https://doi.org/10.3389/frvir.2025.1583474</a></p>
+  <p>Meshy. (n.d.-a). <em>Pricing</em>. Retrieved December 24, 2026, from <a href="https://www.meshy.ai/pricing" rel="noopener noreferrer">https://www.meshy.ai/pricing</a></p>
+  <p>Meshy. (n.d.-b). <em>Privacy policy</em>. Retrieved December 24, 2026, from <a href="https://www.meshy.ai/privacy-policy" rel="noopener noreferrer">https://www.meshy.ai/privacy-policy</a></p>
+  <p>Metzger, S. L., Littlejohn, K. T., Silva, A. B., Moses, D. A., Seaton, M. P., Wang, R., Dougherty, M. E., Liu, J. R., Wu, P., Berger, M. A., Zhuravleva, I., Tu-Chan, A., Ganguly, K., Anumanchipalli, G. K., &amp; Chang, E. F. (2023). A high-performance neuroprosthesis for speech decoding and avatar control. <em>Nature, 620</em>(7976), 1037–1046. <a href="https://doi.org/10.1038/s41586-023-06443-4" rel="noopener noreferrer">https://doi.org/10.1038/s41586-023-06443-4</a></p>
+  <p>Microsoft. (2025, December 1). <em>Immersive events in Microsoft Teams: Now generally available</em>. <a href="https://techcommunity.microsoft.com/blog/microsoftteamsblog/immersive-events-in-microsoft-teams-now-generally-available/4468628" rel="noopener noreferrer">https://techcommunity.microsoft.com/blog/microsoftteamsblog/immersive-events-in-microsoft-teams-now-generally-available/4468628</a></p>
+  <p>Min, R. (2026, October 8). Denmark introduces bill to protect people’s faces and voices from deepfakes. <em>Euronews</em>. <a href="https://www.euronews.com/2026/10/08/denmark-introduces-a-bill-protecting-peoples-faces-and-voices-from-deepfakes" rel="noopener noreferrer">https://www.euronews.com/2026/10/08/denmark-introduces-a-bill-protecting-peoples-faces-and-voices-from-deepfakes</a></p>
+  <p>National Institute of Standards and Technology. (2024). <em>Reducing risks posed by synthetic content: An overview of technical approaches to digital content transparency</em> (NIST AI 100-4). <a href="https://doi.org/10.6028/NIST.AI.100-4" rel="noopener noreferrer">https://doi.org/10.6028/NIST.AI.100-4</a></p>
+  <p>Newcomb, A. (2019, July 17). Is FaceApp safe to use? Its privacy policy is a “convoluted mess.” <em>Fortune</em>. <a href="https://fortune.com/2019/07/17/faceapp-safe-privacy-russian-old-face-app/" rel="noopener noreferrer">https://fortune.com/2019/07/17/faceapp-safe-privacy-russian-old-face-app/</a></p>
+  <p>Popol. (2017, November 12). [Comment on the online forum post <em>How long does it take to create a character?</em>]. Polycount. <a href="https://forums.polycount.com/discussion/193616/how-long-does-it-take-to-create-a-character" rel="noopener noreferrer">https://forums.polycount.com/discussion/193616/how-long-does-it-take-to-create-a-character</a></p>
+  <p>Quandt, L. C., Willis, A., Schwenk, M., Weeks, K., &amp; Ferster, R. (2022). Attitudes toward signing avatars vary depending on hearing status, age of signed language acquisition, and avatar type. <em>Frontiers in Psychology, 13</em>, Article 730917. <a href="https://doi.org/10.3389/fpsyg.2022.730917" rel="noopener noreferrer">https://doi.org/10.3389/fpsyg.2022.730917</a></p>
+  <p>Quinzi, V., Polizzi, A., Ronsivalle, V., Santonocito, S., Conforte, C., Manenti, R. J., Isola, G., &amp; Lo Giudice, A. (2022). Facial scanning accuracy with stereophotogrammetry and smartphone technology in children: A systematic review. <em>Children, 9</em>(9), Article 1390. <a href="https://doi.org/10.3390/children9091390" rel="noopener noreferrer">https://doi.org/10.3390/children9091390</a></p>
+  <p>Reallusion. (n.d.). <em>Headshot 3: AI 3D head generator &amp; image-to-3D workflow</em>. Retrieved December 24, 2026, from <a href="https://www.reallusion.com/character-creator/headshot/" rel="noopener noreferrer">https://www.reallusion.com/character-creator/headshot/</a></p>
+  <p>Regulation (EU) 2016/679 of the European Parliament and of the Council (General Data Protection Regulation). (2016). <em>Official Journal of the European Union, L 119</em>, 1. <a href="https://eur-lex.europa.eu/eli/reg/2016/679/oj" rel="noopener noreferrer">https://eur-lex.europa.eu/eli/reg/2016/679/oj</a></p>
+  <p>Regulation (EU) 2024/1689 of the European Parliament and of the Council (Artificial Intelligence Act). (2024). <em>Official Journal of the European Union, L</em>. <a href="http://data.europa.eu/eli/reg/2024/1689/oj" rel="noopener noreferrer">http://data.europa.eu/eli/reg/2024/1689/oj</a></p>
+  <p>Regulation (EU) 2026/1744 of the European Parliament and of the Council (Digital Omnibus on AI). (2026). <em>Official Journal of the European Union, L</em>. <a href="https://eur-lex.europa.eu/eli/reg/2026/1744/oj" rel="noopener noreferrer">https://eur-lex.europa.eu/eli/reg/2026/1744/oj</a></p>
+  <p>SAG-AFTRA. (2023). <em>TV/Theatrical 2023: Regulating artificial intelligence</em> [Summary sheet]. <a href="https://www.sagaftra.org/sites/default/files/sa_documents/AI%20TVTH.pdf" rel="noopener noreferrer">https://www.sagaftra.org/sites/default/files/sa_documents/AI%20TVTH.pdf</a></p>
+  <p>SAG-AFTRA. (2026, May 11). <em>2026 TV/Theatrical contracts tentative agreement referendum booklet</em>. <a href="https://www.sagaftra.org/sites/default/files/2026-05/2026%20TV-Theatrical%20Contracts%20Tentative%20Agreement%20Referendum%20Booklet.pdf" rel="noopener noreferrer">https://www.sagaftra.org/sites/default/files/2026-05/2026%20TV-Theatrical%20Contracts%20Tentative%20Agreement%20Referendum%20Booklet.pdf</a></p>
+  <p>Salagean, A., Crellin, E., Parsons, M., Cosker, D. P., &amp; Stanton Fraser, D. (2023). Meeting your virtual twin: Effects of photorealism and personalization on embodiment, self-identification and perception of self-avatars in virtual reality. In <em>Proceedings of the 2023 CHI Conference on Human Factors in Computing Systems</em>. ACM. <a href="https://doi.org/10.1145/3544548.3581182" rel="noopener noreferrer">https://doi.org/10.1145/3544548.3581182</a></p>
+  <p>Salazar-Gamarra, R., Seelaus, R., da Silva, J. V. L., da Silva, A. M., &amp; Dib, L. L. (2016). Monoscopic photogrammetry to obtain 3D models by a mobile device: A method for making facial prostheses. <em>Journal of Otolaryngology – Head &amp; Neck Surgery, 45</em>, Article 33. <a href="https://doi.org/10.1186/s40463-016-0145-3" rel="noopener noreferrer">https://doi.org/10.1186/s40463-016-0145-3</a></p>
+  <p>Shilova, V., Malherbe, E., Palma, G., Bokaris, P.-A., Risser, L., &amp; Loubes, J.-M. (2026). <em>Discovering geometric biases in 3D face reconstruction: A curvature-aware spectral framework for fairness evaluation</em> [Preprint]. arXiv. <a href="https://arxiv.org/abs/2607.07486" rel="noopener noreferrer">https://arxiv.org/abs/2607.07486</a></p>
+  <p>Shursha, A. (2026, October 26). <em>How game characters are made: Pipeline, timelines and costs</em>. SunStrike Studios. <a href="https://sunstrikestudios.com/en/blog/how-game-characters-are-made/" rel="noopener noreferrer">https://sunstrikestudios.com/en/blog/how-game-characters-are-made/</a></p>
+  <p>Simon, F. M., Altay, S., &amp; Mercier, H. (2023). Misinformation reloaded? Fears about the impact of generative AI on misinformation are overblown. <em>Harvard Kennedy School Misinformation Review</em>. <a href="https://doi.org/10.37016/mr-2020-127" rel="noopener noreferrer">https://doi.org/10.37016/mr-2020-127</a></p>
+  <p>Smith, M. S. (2022, July 16). Does MetaHuman’s digital clone cross the uncanny valley? <em>IEEE Spectrum</em>. <a href="https://spectrum.ieee.org/uncanny-valley-metahuman-digital-clone" rel="noopener noreferrer">https://spectrum.ieee.org/uncanny-valley-metahuman-digital-clone</a></p>
+  <p>Song, H., Yoon, B., Yang, S., Kang, S., Kim, H., Metzmacher, H., &amp; Woo, W. (2026). VRGaussianAvatar: Integrating 3D Gaussian avatars into VR. <em>IEEE Transactions on Visualization and Computer Graphics, 32</em>(5), 3798–3808. <a href="https://doi.org/10.1109/TVCG.2026.3680708" rel="noopener noreferrer">https://doi.org/10.1109/TVCG.2026.3680708</a> (abstract of the preprint read: <a href="https://arxiv.org/abs/2602.01674" rel="noopener noreferrer">https://arxiv.org/abs/2602.01674</a>)</p>
+  <p>Superhive. (n.d.). <em>HeadForge</em>. Retrieved December 24, 2026, from <a href="https://superhivemarket.com/products/headforge" rel="noopener noreferrer">https://superhivemarket.com/products/headforge</a></p>
+  <p>TAKE IT DOWN Act, Pub. L. No. 119-12, 139 Stat. 55 (2025). <a href="https://www.congress.gov/119/plaws/publ12/PLAW-119publ12.htm" rel="noopener noreferrer">https://www.congress.gov/119/plaws/publ12/PLAW-119publ12.htm</a></p>
+  <p>Ten24. (n.d.). <em>Frequently asked questions</em>. Retrieved December 24, 2026, from <a href="https://ten24.info/faq/" rel="noopener noreferrer">https://ten24.info/faq/</a></p>
+  <p>The Fashion Law. (2023, February 24). <em>AI avatar generator Lensa lands on receiving end of biometric data lawsuit</em> (updated August 8, 2023). <a href="https://www.thefashionlaw.com/ai-avatar-generator-lensa-lands-on-receiving-end-of-biometric-data-lawsuit/" rel="noopener noreferrer">https://www.thefashionlaw.com/ai-avatar-generator-lensa-lands-on-receiving-end-of-biometric-data-lawsuit/</a></p>
+  <p>Thurzo, A., Strunga, M., Havlínová, R., Reháková, K., Urban, R., Surovková, J., &amp; Kurilová, V. (2022). Smartphone-based facial scanning as a viable tool for facially driven orthodontics? <em>Sensors, 22</em>(20), Article 7752. <a href="https://doi.org/10.3390/s22207752" rel="noopener noreferrer">https://doi.org/10.3390/s22207752</a></p>
+  <p>Tripo. (n.d.). <em>Pricing</em>. Retrieved December 24, 2026, from <a href="https://www.tripo3d.ai/pricing" rel="noopener noreferrer">https://www.tripo3d.ai/pricing</a></p>
+  <p>U.S. Bureau of Labor Statistics. (n.d.). <em>Special effects artists and animators</em>. Occupational Outlook Handbook. Retrieved December 24, 2026, from <a href="https://www.bls.gov/ooh/arts-and-design/multimedia-artists-and-animators.htm" rel="noopener noreferrer">https://www.bls.gov/ooh/arts-and-design/multimedia-artists-and-animators.htm</a></p>
+  <p>Umbach, R., Henry, N., Beard, G., &amp; Berryessa, C. (2024). Non-consensual synthetic intimate imagery: Prevalence, attitudes, and knowledge in 10 countries. In <em>Proceedings of the CHI Conference on Human Factors in Computing Systems (CHI ’24)</em>. ACM. <a href="https://doi.org/10.1145/3613904.3642382" rel="noopener noreferrer">https://doi.org/10.1145/3613904.3642382</a> (abstract of the preprint read: <a href="https://arxiv.org/abs/2402.01721" rel="noopener noreferrer">https://arxiv.org/abs/2402.01721</a>)</p>
+  <p>USC Shoah Foundation. (n.d.). <em>Dimensions in Testimony: FAQ</em>. Retrieved December 24, 2026, from <a href="https://sfi.usc.edu/dit/faq" rel="noopener noreferrer">https://sfi.usc.edu/dit/faq</a></p>
+  <p>van Minnen, A., ter Heide, F. J. J., Koolstra, T., de Jongh, A., Karaoglu, S., &amp; Gevers, T. (2022). Initial development of perpetrator confrontation using deepfake technology in victims with sexual violence-related PTSD and moral injury. <em>Frontiers in Psychiatry, 13</em>, Article 882957. <a href="https://doi.org/10.3389/fpsyt.2022.882957" rel="noopener noreferrer">https://doi.org/10.3389/fpsyt.2022.882957</a></p>
+  <p>Waltemate, T., Gall, D., Roth, D., Botsch, M., &amp; Latoschik, M. E. (2018). The impact of avatar personalization and immersion on virtual body ownership, presence, and emotional response. <em>IEEE Transactions on Visualization and Computer Graphics, 24</em>(4), 1643–1652. <a href="https://doi.org/10.1109/TVCG.2018.2794629" rel="noopener noreferrer">https://doi.org/10.1109/TVCG.2018.2794629</a></p>
+  <p>Wang, Y., Molodetskikh, I., Texler, O., &amp; Dinev, D. (2025). <em>3D engine-ready photorealistic avatars via dynamic textures</em> [Preprint]. arXiv. <a href="https://arxiv.org/abs/2503.14943" rel="noopener noreferrer">https://arxiv.org/abs/2503.14943</a></p>
+  <p>Widder, D. G., Nafus, D., Dabbish, L., &amp; Herbsleb, J. (2022). Limits and possibilities for “ethical AI” in open source: A study of deepfakes. In <em>2022 ACM Conference on Fairness, Accountability, and Transparency</em>. ACM. <a href="https://doi.org/10.1145/3531146.3533779" rel="noopener noreferrer">https://doi.org/10.1145/3531146.3533779</a></p>
+  <p>Winick, E. (2018, October 16). Actors are digitally preserving themselves to continue their careers beyond the grave. <em>MIT Technology Review</em>. <a href="https://www.technologyreview.com/2018/10/16/139747/actors-are-digitally-preserving-themselves-to-continue-their-careers-beyond-the-grave/" rel="noopener noreferrer">https://www.technologyreview.com/2018/10/16/139747/actors-are-digitally-preserving-themselves-to-continue-their-careers-beyond-the-grave/</a></p>
+  <p>World Federation of the Deaf &amp; World Association of Sign Language Interpreters. (2018, March 14). <em>WFD and WASLI statement on use of signing avatars</em> (updated April 14, 2018). <a href="https://wfdeaf.org/wp-content/uploads/WFD-and-WASLI-Statement-on-Avatar-FINAL-14032018-Updated-14042018.pdf" rel="noopener noreferrer">https://wfdeaf.org/wp-content/uploads/WFD-and-WASLI-Statement-on-Avatar-FINAL-14032018-Updated-14042018.pdf</a></p>
+  <p>Xu, S., Chen, G., Guo, Y.-X., Yang, J., Li, C., Zang, Z., Zhang, Y., Tong, X., &amp; Guo, B. (2024). <em>VASA-1: Lifelike audio-driven talking faces generated in real time</em> [Preprint; accepted at NeurIPS 2024]. arXiv. <a href="https://arxiv.org/abs/2404.10667" rel="noopener noreferrer">https://arxiv.org/abs/2404.10667</a></p>
+  <p>Xu, S., Chen, G., Yang, J., Zhang, Y., Deng, Y., Lin, S., &amp; Guo, B. (2025). <em>VASA-3D: Lifelike audio-driven Gaussian head avatars from a single image</em> [Preprint; accepted at NeurIPS 2025]. arXiv. <a href="https://arxiv.org/abs/2512.14677" rel="noopener noreferrer">https://arxiv.org/abs/2512.14677</a></p>
+  <p>Xu, Y., Price, T., Frahm, J.-M., &amp; Monrose, F. (2016). Virtual U: Defeating face liveness detection by building virtual models from your public photos. In <em>Proceedings of the 25th USENIX Security Symposium</em> (pp. 497–512). USENIX Association. <a href="https://www.usenix.org/conference/usenixsecurity16/technical-sessions/presentation/xu" rel="noopener noreferrer">https://www.usenix.org/conference/usenixsecurity16/technical-sessions/presentation/xu</a></p>
+  <p>Yan, G., &amp; Grishchenko, I. (2022, September 15). <em>MediaPipe FaceMesh</em> [Model card]. Google. <a href="https://storage.googleapis.com/mediapipe-assets/Model%20Card%20MediaPipe%20Face%20Mesh%20V2.pdf" rel="noopener noreferrer">https://storage.googleapis.com/mediapipe-assets/Model%20Card%20MediaPipe%20Face%20Mesh%20V2.pdf</a></p>
+  <p>Yovchev, I. (2026, December 6). <em>How to clean up a 3D scan: A step-by-step guide</em>. Digital Reality Lab. <a href="https://www.digitalrealitylab.com/blog/how-to-clean-up-a-3d-scan/" rel="noopener noreferrer">https://www.digitalrealitylab.com/blog/how-to-clean-up-a-3d-scan/</a></p>
+  <p>Zellmer v. Meta Platforms, Inc., 104 F.4th 1117 (9th Cir. 2024). <a href="https://www.law.berkeley.edu/wp-content/uploads/2025/04/20-Zellmer-v-Meta-Platforms-Inc.pdf" rel="noopener noreferrer">https://www.law.berkeley.edu/wp-content/uploads/2025/04/20-Zellmer-v-Meta-Platforms-Inc.pdf</a></p>
+  <p>Zhao, X., Zhang, K., Su, Z., Vasan, S., Grishchenko, I., Kruegel, C., Vigna, G., Wang, Y.-X., &amp; Li, L. (2024). Invisible image watermarks are provably removable using generative AI. In <em>Advances in Neural Information Processing Systems 37</em>. <a href="https://doi.org/10.52202/079017-0276" rel="noopener noreferrer">https://doi.org/10.52202/079017-0276</a></p>
+  <p>Zielonka, W. (n.d.). <em>MICA: License</em>. GitHub. Retrieved December 24, 2026, from <a href="https://raw.githubusercontent.com/Zielon/MICA/master/LICENSE" rel="noopener noreferrer">https://raw.githubusercontent.com/Zielon/MICA/master/LICENSE</a></p>
+  <p>Zielonka, W., Bolkart, T., &amp; Thies, J. (2022). Towards metrical reconstruction of human faces. In <em>Computer Vision – ECCV 2022</em> (pp. 250–269). Springer. <a href="https://doi.org/10.1007/978-3-031-19778-9_15" rel="noopener noreferrer">https://doi.org/10.1007/978-3-031-19778-9_15</a></p>
+</section>
+
+<section id="decl">
+  <h2>AI-use statement and declarations</h2>
+  <p><b>Use of AI.</b> The literature search, reading and drafting of this paper were done with AI tools at the author's direction, on 24 December 2026. The references were then checked against their sources by three separate AI checkers (further AI agents), not by a person, and a further AI pass applied their findings and shortened the paper. What could not be re-opened is listed in the Check report tab of the author's working document. The project's version history records an AI assistant as co-author of most FaceFF 3D commits, and an AI assistant ran the experiments reported here. AI agents also did a style pass and a synthesis pass on 25 December 2026, and another then researched and drafted section 4.3. The author is responsible for the content, should open the main sources before relying on them and must follow the institution's rules on AI use.</p>
+  <p><b>This web edition</b> was rewritten by AI from the academic version, at the author's direction, and put through an AI editing pass against habits of AI writing.</p>
+  <p><b>Institution's required wording:</b> not yet added by the author.</p>
+  <p><b>Conflict of interest.</b> The author develops FaceFF 3D, the tool examined in this paper.</p>
+  <p><b>Data.</b> Experiment scripts and results are in the project folder research/exp_a; the code version fitted in experiment A is commit 807a953. The rerun after the near-frontal change (commit d388174) is recorded in docs/fit.md and tests/test_near_front.py, with no result files in research/exp_a. The project has not been publicly released.</p>
+</section>
+
+<p style="text-align:center">FaceFF 3D is made by <strong>Gamal Sheridan</strong>.</p>
+<footer><p><a href="../index.html">&larr; Back to FaceFF 3D</a></p></footer>
+</main>
+<script>
+addEventListener('beforeprint',function(){document.querySelectorAll('details').forEach(function(d){d.open=true;});});
+</script>
+</body>
+</html>
