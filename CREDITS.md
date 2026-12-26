@@ -14,7 +14,7 @@
 | Plaster, stone, ground | Poly Haven `painted_plaster_wall`, `rock_tile_floor`, `forest_ground_04` | CC0 | colour picture only, 512 px |
 | Eyeball | ["Human Eye"](https://grab3d.com/dl/human-eye/human-eye-light.glb), Grab3D | CC0 1.0 | front view of its surface only. Grab3D says its detailed models start from AI-generated meshes reworked in Blender |
 | Logo letters | Palatino Linotype Bold, as installed with Windows | Microsoft font licence | outlines of F, a, c, e, f made into 3D shapes. Swap for an open font before publishing if you want to be strict |
-| Head, body, hair, clothes | Built for this site's character from FaceFF 3D's free default head and body | part of FaceFF 3D | the person shown; the hair and clothes were made in Blender |
+| Head, body, hair, clothes | Built for this site's character from Face-Off 3D's free default head and body | part of Face-Off 3D | the person shown; the hair and clothes were made in Blender |
 | Reference pictures | Seven pictures of the character, supplied by the site's owner | owner's | shown at steps 1 and 3 |
 
 

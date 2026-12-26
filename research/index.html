@@ -8,7 +8,7 @@
 <meta name="theme-color" content="#e7d0da">
 <meta name="description" content="Web edition of a paper on accessible, editable 3D heads made from ordinary pictures, and their risks.">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='15' fill='%23f3eef0'/%3E%3Ccircle cx='16' cy='16' r='8' fill='%234f8f8a'/%3E%3Ccircle cx='16' cy='16' r='3.6' fill='%23120c14'/%3E%3Ccircle cx='13' cy='13' r='1.6' fill='%23fff'/%3E%3C/svg%3E">
-<title>FaceFF 3D research: likeness from ordinary pictures</title>
+<title>Face-Off 3D research: likeness from ordinary pictures</title>
 <style>
 :root{
   --paper:#fbf8fb; --card:#ffffff; --tint:#f3edf5;
@@ -214,7 +214,7 @@ footer p{max-width:var(--text-w)}
   details>summary{list-style:none}
 }
 
-/* web pages inside the FaceFF 3D site */
+/* web pages inside the Face-Off 3D site */
 html,body{overflow-wrap:break-word}
 .back{padding:18px 0 0;font-size:14.5px}
 .back a{display:inline-block;padding:9px 16px;border:1px solid var(--line);border-radius:999px;background:var(--card);color:var(--ink);text-decoration:none}
@@ -238,7 +238,7 @@ footer{margin-top:48px}
 </head>
 <body>
 <main>
-<nav class="back"><a href="../index.html">&larr; Back to FaceFF 3D</a></nav>
+<nav class="back"><a href="../index.html">&larr; Back to Face-Off 3D</a></nav>
 
 <header class="cover">
   <p class="kicker">Research paper, web edition</p>
@@ -246,7 +246,7 @@ footer{margin-top:48px}
   <p class="sub">I built a tool, then sat down to ask whether anyone needs it. The tool was not consulted.</p>
   <p class="who">By Gamal Sheridan &middot; 24 December 2026</p>
   <p class="note"><b>About this version.</b> This is the web edition. It says what the academic version says in a looser voice, with the same tables, citations and references. The academic version is the reference one: if the two ever seem to disagree, believe the sober one. One untimed estimate of mine is left out of this edition until somebody has timed it.</p>
-  <p class="note"><b>Conflict of interest, before anything else.</b> I develop FaceFF 3D, the tool examined here, so I have an interest in concluding that such a tool is needed. To help you discount for that, the paper keeps four things apart: what was measured by us (FaceFF 3D's own tests on computer-made faces), what was published by others (at the depth read), our inference (reasoning that no source states) and what is planned, not done.</p>
+  <p class="note"><b>Conflict of interest, before anything else.</b> I develop Face-Off 3D, the tool examined here, so I have an interest in concluding that such a tool is needed. To help you discount for that, the paper keeps four things apart: what was measured by us (Face-Off 3D's own tests on computer-made faces), what was published by others (at the depth read), our inference (reasoning that no source states) and what is planned, not done.</p>
 </header>
 
 <details class="toc">
@@ -258,7 +258,7 @@ footer{margin-top:48px}
     <li><a href="#s3">3 Who needs a likeness from pictures</a></li>
     <li><a href="#s4">4 Today's routes and their cost</a></li>
     <li><a href="#s5">5 Risks and safeguards</a></li>
-    <li><a href="#s6">6 Where FaceFF 3D fits, and its limits</a></li>
+    <li><a href="#s6">6 Where Face-Off 3D fits, and its limits</a></li>
     <li><a href="#s7">7 Discussion, limitations and conclusion</a></li>
     <li><a href="#refs">References</a></li>
     <li><a href="#decl">AI-use statement and declarations</a></li>
@@ -269,7 +269,7 @@ footer{margin-top:48px}
   <div class="short">
     <h2>Abstract</h2>
     <p>The part that has to behave.</p>
-    <p>You can commission, scan or generate a 3D head that resembles a particular person, and a growing number of tools build one from ordinary pictures. I ask whether an accessible, editable photo-to-head tool is still needed, what it could help with and what it risks. This is a structured narrative review of studies, preprints, official texts and makers' own pages read on 24 and 25 December 2026, combined with tests of one such tool, FaceFF 3D, which I develop.</p>
+    <p>You can commission, scan or generate a 3D head that resembles a particular person, and a growing number of tools build one from ordinary pictures. I ask whether an accessible, editable photo-to-head tool is still needed, what it could help with and what it risks. This is a structured narrative review of studies, preprints, official texts and makers' own pages read on 24 and 25 December 2026, combined with tests of one such tool, Face-Off 3D, which I develop.</p>
     <p>Among the fields reviewed, experimental support for self-likeness is strongest in virtual reality, but that work used scanning or many-image capture, not a handful of photographs. For health, accessibility, heritage and forensic uses, we found no published example showing that a head fitted from a few photographs meets the need. Paid and free routes exist, including a low-cost Blender add-on whose seller describes a very similar function. Reported artist times range from under an hour to months, for different deliverables, and no study found measures what a fitted starting head saves.</p>
     <p>The defensible gap is narrow: fitting the user's own mesh, processing on the user's computer, open-source code, game-engine export and a reported fit error, taken together. On 20 made-up faces, added views did not clearly improve on one front picture. In the version first tested, three near-frontal pictures gave a worse head on average than no fit (2.77 against 2.46 mm). After a change made in response, the same heads gave 1.96 mm, which is not an independent test.</p>
     <p>The risks include non-consensual 3D likenesses, spoofing of face authentication and uneven accuracy across faces, and no safeguard reviewed is sufficient alone. Such a tool is justified as an open, inspectable starting point for consenting, non-clinical and non-forensic work. Its likeness to real people remains unproven.</p>
@@ -287,7 +287,7 @@ footer{margin-top:48px}
     <li><b>RQ3.</b> What are the risks (consent and data protection, impersonation and deepfakes, uneven accuracy across faces), and which safeguards have evidence behind them?</li>
     <li><b>RQ4.</b> Where could a free, local, editable-head tool help, and where could it not?</li>
   </ol>
-  <p>The case studied is FaceFF 3D: a Blender 5.0 extension with a command line, licensed GPL-3.0-or-later, that runs on 64-bit Windows. It fits a built-in or user-supplied head mesh to photographs (section 6).</p>
+  <p>The case studied is Face-Off 3D: a Blender 5.0 extension with a command line, licensed GPL-3.0-or-later, that runs on 64-bit Windows. It fits a built-in or user-supplied head mesh to photographs (section 6).</p>
   <div class="da">
     <h4>Devil's advocate: "You built the thing. Of course you will find it is needed."</h4>
     <p>A very reasonable suspicion, and the reason the conflict of interest sits at the top of the page in bold. The conclusion is a narrow one, and you should still check it.</p>
@@ -364,7 +364,7 @@ footer{margin-top:48px}
   <div class="tablewrap wide" tabindex="0"><table><thead><tr><th>Stage or route</th><th>Time stated</th><th>Source type and date</th></tr></thead><tbody><tr><td>Hand: head sculpt only</td><td>3 to 4 hours for average quality; within a week</td><td>Forum posts, 2017 (Popol, 2017; Biomag, 2017)</td></tr><tr><td>Hand: realistic head, no scan</td><td>Modelling and likeness 60 h, textures 30 h, shading 20 h, hair 12 h, morph targets 20 h</td><td>Individual artist’s rate page, undated (Aerni, n.d.)</td></tr><tr><td>Realistic hero character</td><td>25 to 48 working days, including retopology and UVs, texturing and rig; hair extra</td><td>Studio blog, 2026 (Shursha, 2026)</td></tr><tr><td>Principal game character, with concept</td><td>About 4 months, about 1 of them rigging and blend shapes</td><td>Art director interview, 2017 (Maximov, 2017)</td></tr><tr><td>Game character, traditional</td><td>About 100 hours, no source given</td><td>Conference professional paper, 2022 (Fijat et al., 2022)</td></tr><tr><td>Scan: retopology of a head</td><td>4 to 10 hours</td><td>Unsigned company guide, 2026 (Immersion 3D, 2026)</td></tr><tr><td>Scan to textured head with hair</td><td>One to several days</td><td>Scanning vendor, 2026 (Yovchev, 2026)</td></tr><tr><td>Scan-assisted game head</td><td>6 to 7 days, against an estimated 11 to 12 without scans</td><td>Studio interview, 2021 (Dubrovina, 2021)</td></tr><tr><td>MetaHuman with manual work</td><td>About 2 hours; 2 to 3 hours</td><td>Preprints, 2025 (Liu et al., 2025; Wang et al., 2025)</td></tr><tr><td>Imported mesh to MetaHuman</td><td>Under an hour</td><td>Press, 2022 (Smith, 2022)</td></tr><tr><td>Likeness MetaHuman, commissioned</td><td>1 day, $30</td><td>Sales listing, undated (Jamal, n.d.)</td></tr><tr><td>Automated avatar pipeline, many images</td><td>About 10 to 22 minutes to generate</td><td>Peer-reviewed (Bartl et al., 2021; Menzel et al., 2025)</td></tr><tr><td>Head from photographs, online service</td><td>Minutes (not timed by the reporter); no eyes, teeth, blend shapes or assembled rig</td><td>Trade press, 2026 (Beier, 2026)</td></tr></tbody></table></div>
   <p>A studio and a freelancer put a hand-built head at days of work (Dubrovina, 2021; Aerni, n.d.). For MetaHuman and automated pipelines the reported times are hours or less, although Liu et al. (2025) state that truly realistic doubles still need much manual work. A tool that saves time against hand sculpting may save little against these routes.</p>
   <p>No published example found: a study measuring the artist time saved by starting from an automatic head, or showing that clean-up cancelled the saving. Search words included "study time saved starting from automatically generated 3D head artist clean-up user study hours retopology" and "timed experiment artists edit automatically reconstructed face mesh versus sculpt from base mesh". (Search queries are the one literary form with no interest in your feelings.)</p>
-  <p>FaceFF 3D is meant as a pre-made starting canvas that an artist goes on editing. It does not produce a finished character: detail, hair, rigging and checking remain. In experiment A, finding face points and fitting one front picture took a median of 4.1 seconds (range 3.3 to 12.2; 20 made-up heads; one computer, load not recorded), excluding start-up, texture and hand pins. No timed trial exists, and likeness is not demonstrated.</p>
+  <p>Face-Off 3D is meant as a pre-made starting canvas that an artist goes on editing. It does not produce a finished character: detail, hair, rigging and checking remain. In experiment A, finding face points and fitting one front picture took a median of 4.1 seconds (range 3.3 to 12.2; 20 made-up heads; one computer, load not recorded), excluding start-up, texture and hand pins. No timed trial exists, and likeness is not demonstrated.</p>
   <p>A trial to settle this is planned, not done. Artists would make heads of the same consenting people with and without the tool, in counterbalanced order, until blind raters judged likeness to reach a threshold fixed in advance. Active minutes by stage, failures and abandonments would be recorded. It needs ethics approval. There is no result yet.</p>
   <div class="da">
     <h4>Devil's advocate: "4.1 seconds! Put that on the box."</h4>
@@ -397,23 +397,23 @@ footer{margin-top:48px}
 
   <h3>5.3 Uneven accuracy across faces</h3>
   <p>Face models inherit the people they were built from. A widely cited 3D model trained on 9,663 scans was 82% White and 3% Black by its authors' count, and an earlier common model used 200 subjects (Booth et al., 2016). On synthetic images, reconstruction methods showed much larger skin-colour errors for some skin types; a balanced method narrowed but did not remove the gap (H. Feng et al., 2022). Evidence on shape is weaker: a preprint reports systematic age-related bias but only preliminary evidence for gender and ethnicity (Shilova et al., 2026; abstract read).</p>
-  <p>FaceFF 3D's automatic points come from Google's MediaPipe. Its model card reports near-equal landmark error for men and women, modest differences by skin type, and, across 17 geographical regions, errors from 2.06% to 3.27% of the distance between the eyes when tracking and 2.67% to 3.85% on a first frame, on data from the same source as the training data (Yan &amp; Grishchenko, 2022). It does not cover age or facial difference. An older landmark detector was significantly less accurate on 10 patients with facial palsy than on controls until retrained (Guarin et al., 2020; preprint version read).</p>
-  <p>FaceFF 3D's built-in heads derive from MakeHuman, and the authors of a body model using MakeHuman assets warn that its shape parameters encode the stereotypes of the artists who made them (Brégier et al., 2026; preprint, about bodies). A symmetry penalty such as FaceFF 3D's could smooth real asymmetry (our inference, untested). Hand pins allow correction, but we have not measured whether this closes any gap. Our 20-head test showed no visible difference by skin lightness or sex, in a sample of renders too small to detect modest differences.</p>
+  <p>Face-Off 3D's automatic points come from Google's MediaPipe. Its model card reports near-equal landmark error for men and women, modest differences by skin type, and, across 17 geographical regions, errors from 2.06% to 3.27% of the distance between the eyes when tracking and 2.67% to 3.85% on a first frame, on data from the same source as the training data (Yan &amp; Grishchenko, 2022). It does not cover age or facial difference. An older landmark detector was significantly less accurate on 10 patients with facial palsy than on controls until retrained (Guarin et al., 2020; preprint version read).</p>
+  <p>Face-Off 3D's built-in heads derive from MakeHuman, and the authors of a body model using MakeHuman assets warn that its shape parameters encode the stereotypes of the artists who made them (Brégier et al., 2026; preprint, about bodies). A symmetry penalty such as Face-Off 3D's could smooth real asymmetry (our inference, untested). Hand pins allow correction, but we have not measured whether this closes any gap. Our 20-head test showed no visible difference by skin lightness or sex, in a sample of renders too small to detect modest differences.</p>
 
   <h3 id="s54">5.4 Safeguards and what supports them</h3>
   <p>The provenance standard itself states that it cannot tell whether content is true and depends on wide adoption (Coalition for Content Provenance and Authenticity [C2PA], n.d.). A US standards institute report finds that metadata and watermarks can often be removed, particularly with open-source models, and that no single technique is complete (National Institute of Standards and Technology [NIST], 2024). Pixel-level invisible watermarks can be removed by regenerating the image (Zhao et al., 2024; abstract read). Open-source detectors' performance fell by about half on deepfakes circulated in 2024 (Chandra et al., 2025; preprint, abstract read). In one open-source deepfake project, many members interviewed believed technical restrictions could be removed, while norms had some perceived effect (Widder et al., 2022). A GPL licence cannot add a condition such as "no likeness without consent" (Free Software Foundation, 2007).</p>
-  <p>Reasonable measures for a local tool are therefore modest: a plain consent notice, no bundled likenesses of real people, no upload by default, a note in exports that the head was fitted from photographs, and documentation that does not advertise impersonation. These are proposals, not features we claim FaceFF 3D has; local processing also removes any server-side filter or log.</p>
+  <p>Reasonable measures for a local tool are therefore modest: a plain consent notice, no bundled likenesses of real people, no upload by default, a note in exports that the head was fitted from photographs, and documentation that does not advertise impersonation. These are proposals, not features we claim Face-Off 3D has; local processing also removes any server-side filter or log.</p>
 </section>
 
 <section id="s6">
-  <h2><span class="no"><span>Section 6</span></span>Where FaceFF 3D fits, and its limits</h2>
+  <h2><span class="no"><span>Section 6</span></span>Where Face-Off 3D fits, and its limits</h2>
   <p class="lead">The section where the author talks about his own tool. Hold on to your pinch of salt.</p>
 
   <h3 id="s61">6.1 What it does</h3>
-  <p>These statements come from the project's own files. FaceFF 3D moves control points on a head mesh until chosen vertices line up with points on the photographs, found by MediaPipe or placed by hand. A user's own mesh must stand upright and face a set direction; its topology, texture layout and expression shapes are kept. It bakes a texture and offers export settings for Godot, Unreal Engine, FBX, glTF, OBJ and MetaHuman; rigging after a MetaHuman export is untested.</p>
+  <p>These statements come from the project's own files. Face-Off 3D moves control points on a head mesh until chosen vertices line up with points on the photographs, found by MediaPipe or placed by hand. A user's own mesh must stand upright and face a set direction; its topology, texture layout and expression shapes are kept. It bakes a texture and offers export settings for Godot, Unreal Engine, FBX, glTF, OBJ and MetaHuman; rigging after a MetaHuman export is untested.</p>
   <p>It reports for each photograph the root-mean-square and largest distance, in pixels, between the fitted mesh points and their targets, and for the fit as a whole the number of faces turned inside out. Those pixel figures describe fit to the pictures given, not distance from the person's true shape. A head can agree beautifully with your photos and still not be you.</p>
   <p>The add-on is stated to connect only to a helper program on the same computer. A source-code test checks for networking modules and non-local connections; it does not monitor traffic or examine third-party libraries, so local processing is a design claim partly checked. A user who sends photographs to an outside image generator for extra views, a step the project supports with written prompts, gives up that benefit.</p>
-  <p>The shopping list: FaceFF 3D needs Windows, Blender 5.0, a separately installed Python and Blender skill. It has no public release, so "accessible" describes an intention, and no user study has tested whether beginners succeed.</p>
+  <p>The shopping list: Face-Off 3D needs Windows, Blender 5.0, a separately installed Python and Blender skill. It has no public release, so "accessible" describes an intention, and no user study has tested whether beginners succeed.</p>
 
   <h3 id="s62">6.2 The narrow gap</h3>
   <p>Among the products we checked, the gap lies in a combination of features: fitting the user's own mesh, processing on the user's computer, open source, engine export, no recurring fee and a reported fit error. FaceBuilder offers several-photo heads but states that custom meshes are not supported (KeenTools, n.d.). HeadForge's seller describes GPL-licensed, local, pin-assisted fitting with common export formats (Superhive, n.d.; read once, unconfirmed), so the overlap is large. So this is not an empty field.</p>
@@ -433,7 +433,7 @@ footer{margin-top:48px}
   <p>The near-frontal result led to a change in the code. Measured again on the same 20 heads, the front picture with two views about 14 degrees each way gave 1.96 mm instead of 2.77 mm. The project record gives the front picture alone (2.03 mm) and front plus three-quarters (1.99 mm) as unchanged. Because the change was made after seeing the failure on these very heads, this is not an independent test, and nothing was measured on real photographs.</p>
   <p>Heads that are not built in have since been taken out of the near-frontal mode. The one-picture condition was run again on 20 December, after the guessed starting shape was dropped for single photographs, and gave 1.98 mm. The two five-view conditions were not rerun, and we found no record of any rerun on the present version.</p>
   <p>The 4 December diagnostic, on six heads and older code, was worse: the automatic fit was on average further from the truth than the untouched head (2.79 against 2.03 mm). Different heads and code prevent direct comparison.</p>
-  <p>These are renders of variations on one base mesh, and the true shapes were mixed largely from the same shape controls the add-on can use to fit, which favours the tool. Nothing measured so far shows that a FaceFF 3D head looks like a real person, and supplying more AI-made pictures cannot be assumed to help.</p>
+  <p>These are renders of variations on one base mesh, and the true shapes were mixed largely from the same shape controls the add-on can use to fit, which favours the tool. Nothing measured so far shows that a Face-Off 3D head looks like a real person, and supplying more AI-made pictures cannot be assumed to help.</p>
   <div class="da">
     <h4>Devil's advocate: "Surely more pictures means a better head."</h4>
     <p>It sounds so obviously true that I resent having to report otherwise. On these made-up faces, added views did not clearly improve on one front picture. Feed it more if you like; just do not expect a promise from me.</p>
@@ -477,7 +477,7 @@ footer{margin-top:48px}
   <p>The list of ways I could be wrong, which I have tried not to enjoy writing. The review did not search the major subscription databases directly, relied on two days of reading and drew many web sources through a tool that extracts and summarises pages. Some studies were read only as abstracts, and some figures could not be re-opened. The references were checked by AI agents, not by a person. Vendor facts are vendors' claims, and artist times are largely self-reports. Much evidence comes from adjacent situations: scanned avatars for photo-fitted ones, clinical scanning for ordinary photographs, general deepfakes for head models. The author has a conflict of interest, and our experiments use made-up faces.</p>
 
   <h3>7.5 Conclusion</h3>
-  <p>So, do we need it? The need for an accessible, editable photo-to-head tool is real in a narrow sense and unproven in a broad one. Alternatives are plentiful, and our measurements do not show that FaceFF 3D yields a recognisable likeness. It should be developed, if at all, as an open, inspectable starting point for consenting users that states what it cannot do, and be tested on real people before any claim about likeness is made.</p>
+  <p>So, do we need it? The need for an accessible, editable photo-to-head tool is real in a narrow sense and unproven in a broad one. Alternatives are plentiful, and our measurements do not show that Face-Off 3D yields a recognisable likeness. It should be developed, if at all, as an open, inspectable starting point for consenting users that states what it cannot do, and be tested on real people before any claim about likeness is made.</p>
   <p class="lead">"If at all" is an awkward phrase to park next to your own project. It stays in.</p>
 </section>
 
@@ -595,15 +595,15 @@ footer{margin-top:48px}
 
 <section id="decl">
   <h2>AI-use statement and declarations</h2>
-  <p><b>Use of AI.</b> The literature search, reading and drafting of this paper were done with AI tools at the author's direction, on 24 December 2026. The references were then checked against their sources by three separate AI checkers (further AI agents), not by a person, and a further AI pass applied their findings and shortened the paper. What could not be re-opened is listed in the Check report tab of the author's working document. The project's version history records an AI assistant as co-author of most FaceFF 3D commits, and an AI assistant ran the experiments reported here. AI agents also did a style pass and a synthesis pass on 25 December 2026, and another then researched and drafted section 4.3. The author is responsible for the content, should open the main sources before relying on them and must follow the institution's rules on AI use.</p>
+  <p><b>Use of AI.</b> The literature search, reading and drafting of this paper were done with AI tools at the author's direction, on 24 December 2026. The references were then checked against their sources by three separate AI checkers (further AI agents), not by a person, and a further AI pass applied their findings and shortened the paper. What could not be re-opened is listed in the Check report tab of the author's working document. The project's version history records an AI assistant as co-author of most Face-Off 3D commits, and an AI assistant ran the experiments reported here. AI agents also did a style pass and a synthesis pass on 25 December 2026, and another then researched and drafted section 4.3. The author is responsible for the content, should open the main sources before relying on them and must follow the institution's rules on AI use.</p>
   <p><b>This web edition</b> was rewritten by AI from the academic version, at the author's direction, and put through an AI editing pass against habits of AI writing.</p>
   <p><b>Institution's required wording:</b> not yet added by the author.</p>
-  <p><b>Conflict of interest.</b> The author develops FaceFF 3D, the tool examined in this paper.</p>
+  <p><b>Conflict of interest.</b> The author develops Face-Off 3D, the tool examined in this paper.</p>
   <p><b>Data.</b> Experiment scripts and results are in the project folder research/exp_a; the code version fitted in experiment A is commit 807a953. The rerun after the near-frontal change (commit d388174) is recorded in docs/fit.md and tests/test_near_front.py, with no result files in research/exp_a. The project has not been publicly released.</p>
 </section>
 
-<p style="text-align:center">FaceFF 3D is made by <strong>Gamal Sheridan</strong>.</p>
-<footer><p><a href="../index.html">&larr; Back to FaceFF 3D</a></p></footer>
+<p style="text-align:center">Face-Off 3D is made by <strong>Gamal Sheridan</strong>.</p>
+<footer><p><a href="../index.html">&larr; Back to Face-Off 3D</a></p></footer>
 </main>
 <script>
 addEventListener('beforeprint',function(){document.querySelectorAll('details').forEach(function(d){d.open=true;});});

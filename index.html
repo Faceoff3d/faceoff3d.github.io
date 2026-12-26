@@ -1,7 +1,7 @@
 <!doctype html>
 <!--
         .-'''''''''-.
-      .'  .-.   .-.  '.        FaceFF 3D
+      .'  .-.   .-.  '.        Face-Off 3D
      /   ( ◕ ) ( ◕ )   \       made by Gamal Sheridan, in Cairo
     |        .^.        |
     |   ✿    '-'    ✿   |      "You opened View Source.
@@ -15,9 +15,9 @@
 <meta name="author" content="Gamal Sheridan">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#e7d0da">
-<meta name="description" content="FaceFF 3D is a free add-on for Blender 5.0 that fits a 3D head to pictures of one person. Not released yet.">
+<meta name="description" content="Face-Off 3D is a free add-on for Blender 5.0 that fits a 3D head to pictures of one person. Not released yet.">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='15' fill='%23f3eef0'/%3E%3Ccircle cx='16' cy='16' r='8' fill='%234f8f8a'/%3E%3Ccircle cx='16' cy='16' r='3.6' fill='%23120c14'/%3E%3Ccircle cx='13' cy='13' r='1.6' fill='%23fff'/%3E%3C/svg%3E">
-<title>FaceFF 3D: from one picture to a moving person</title>
+<title>Face-Off 3D: from one picture to a moving person</title>
 <!-- ʕ•ᴥ•ʔ  THE MAKE-UP DEPARTMENT. Everything inside "style" is how things LOOK.
      Nothing in here does anything. It just sits there being pretty. Like a model. A 3D one. -->
 <style>
@@ -316,7 +316,7 @@
 <!-- ┬─┬ノ( º _ ºノ)  THE HEADER. The eye in the logo is its own tiny canvas (id="eye"), painted by ui.js.
      Yes, the logo watches you. No, we will not be taking questions. -->
 <header>
-  <button class="logo" id="home" aria-label="FaceFF 3D. Back to the wheel" title="Back to the wheel"><span id="mark"><canvas id="eye" width="72" height="72"></canvas></span></button>
+  <button class="logo" id="home" aria-label="Face-Off 3D. Back to the wheel" title="Back to the wheel"><span id="mark"><canvas id="eye" width="72" height="72"></canvas></span></button>
   <nav id="tabs" role="tablist" aria-label="Sections">
     <span id="thumb" aria-hidden="true"></span>
     <button role="tab" id="tab-how" aria-controls="sec-how" aria-selected="false" data-go="how" data-face="smile">How<span class="long"> it works</span></button>
@@ -363,7 +363,7 @@
     <section class="panel" id="sec-how" role="tabpanel" aria-labelledby="tab-how" hidden>
       <span class="chip">Preview. Not released yet</span>
       <h1>A face from pictures.</h1>
-      <p class="lead">FaceFF 3D is a free add-on for Blender 5.0. It bends a ready-made 3D head until it matches pictures of one person, paints the skin from those pictures, and gets the result ready to animate.</p>
+      <p class="lead">Face-Off 3D is a free add-on for Blender 5.0. It bends a ready-made 3D head until it matches pictures of one person, paints the skin from those pictures, and gets the result ready to animate.</p>
       <div class="actions">
         <button class="btn main" data-walk>Watch it in 3D</button>
         <button class="btn" data-go="uses">What you can make</button>
@@ -380,7 +380,7 @@
       </ul>
       <h2>A head start, not the finished job</h2>
       <div class="card">
-        <p>FaceFF 3D is not meant to do the whole job. It is there to speed up an artist’s work. You get a ready-made canvas: a head fitted to your pictures, with its skin painted and set up to animate. Then it is yours to edit, sculpt and carry on with however you like.</p>
+        <p>Face-Off 3D is not meant to do the whole job. It is there to speed up an artist’s work. You get a ready-made canvas: a head fitted to your pictures, with its skin painted and set up to animate. Then it is yours to edit, sculpt and carry on with however you like.</p>
       </div>
     </section>
 
@@ -391,7 +391,7 @@
       <ul class="grid uses">
         <li class="card use feature">
           <video muted loop playsinline preload="none" width="640" height="480" poster="assets/uses/artists.jpg" data-src="assets/uses/artists.mp4" aria-label="A head shown half as bare mesh and half with painted skin, while a line sweeps between them"></video>
-          <div><p class="over">Character artists</p><h3>Start from a likeness, not a blank shape.</h3><p>FaceFF 3D hands you a head already bent to your pictures, with the skin painted on. Your time goes into sculpting the character, not into blocking out a skull.</p></div>
+          <div><p class="over">Character artists</p><h3>Start from a likeness, not a blank shape.</h3><p>Face-Off 3D hands you a head already bent to your pictures, with the skin painted on. Your time goes into sculpting the character, not into blocking out a skull.</p></div>
         </li>
         <li class="card use">
           <video muted loop playsinline preload="none" width="640" height="480" poster="assets/uses/games.jpg" data-src="assets/uses/games.mp4" aria-label="The example character walking, with a game controller floating beside them"></video>
@@ -418,12 +418,12 @@
           <div><p class="over">Studios and teams</p><h3>A whole cast in one run.</h3><p>A batch command fits one person after another, so a list of characters does not mean a list of afternoons.</p></div>
         </li>
       </ul>
-      <p class="soft after">These scenes are illustrations made in Blender with our example character, finished by hand. FaceFF 3D makes the head: the bodies, clothes and props were made separately.</p>
+      <p class="soft after">These scenes are illustrations made in Blender with our example character, finished by hand. Face-Off 3D makes the head: the bodies, clothes and props were made separately.</p>
       <h2>Is it for you?</h2>
       <ul class="grid">
         <li class="card"><h3>Yes, if</h3><p>you want a head start on a likeness, you use Blender on Windows, and you are happy to finish the work by hand.</p></li>
         <li class="card"><h3>Not yet, if</h3><p>you need a scan-accurate head, a whole dressed body from pictures, or something that runs on a Mac or a phone.</p></li>
-        <li class="card"><h3>What it costs</h3><p>Nothing. FaceFF 3D is free and open source, under the GPL-3.0 licence.</p></li>
+        <li class="card"><h3>What it costs</h3><p>Nothing. Face-Off 3D is free and open source, under the GPL-3.0 licence.</p></li>
       </ul>
       <div class="actions">
         <button class="btn main" data-go="install">Get ready to install</button>
@@ -432,8 +432,8 @@
     </section>
 
     <section class="panel" id="sec-install" role="tabpanel" aria-labelledby="tab-install" hidden>
-      <h1>Install FaceFF 3D.</h1>
-      <p class="lead">Version 1.0. One double-click installer for Windows. FaceFF 3D is free, under the GPL-3.0 licence.</p>
+      <h1>Install Face-Off 3D.</h1>
+      <p class="lead">Version 1.0. One double-click installer for Windows. Face-Off 3D is free, under the GPL-3.0 licence.</p>
       <div class="notice" id="device" hidden></div>
       <div class="actions">
         <button class="btn main" disabled>Download (coming soon)</button>
@@ -442,26 +442,26 @@
       <h2>What you need</h2>
       <ul class="card checks">
         <li><div><h3>A 64-bit Windows computer</h3><p class="soft">Mac, Linux, phones and tablets are not supported.</p></div></li>
-        <li><div><h3>Blender 5.0 or newer</h3><p class="soft">Free from blender.org. FaceFF 3D is tested with 5.0.</p></div></li>
+        <li><div><h3>Blender 5.0 or newer</h3><p class="soft">Free from blender.org. Face-Off 3D is tested with 5.0.</p></div></li>
         <li><div><h3>Python 3.12</h3><p class="soft">If it is missing, the installer asks and then installs it.</p></div></li>
         <li><div><h3>An internet connection for the first setup</h3><p class="soft">It downloads a few hundred MB of Python packages, after asking.</p></div></li>
       </ul>
       <h2>How it will go</h2>
       <ol class="card checks numbered">
         <li><div><h3>Close Blender and unzip the download</h3></div></li>
-        <li><div><h3>Double-click “Install FaceFF 3D.bat”</h3><p class="soft">It checks Blender and Python and tells you in plain words if something is missing.</p></div></li>
+        <li><div><h3>Double-click “Install Face-Off.bat”</h3><p class="soft">It checks Blender and Python and tells you in plain words if something is missing.</p></div></li>
         <li><div><h3>Open Blender, point at the 3D view, press <kbd>Shift</kbd> <kbd>Q</kbd> then <kbd>A</kbd></h3></div></li>
       </ol>
     </section>
 
     <section class="panel" id="sec-research" role="tabpanel" aria-labelledby="tab-research" hidden>
       <h1>Case study &amp; research.</h1>
-      <p class="lead">How FaceFF 3D was built, and why a tool like it matters.</p>
+      <p class="lead">How Face-Off 3D was built, and why a tool like it matters.</p>
       <ul class="grid">
         <li class="card empty">
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5.5c3-1.2 6-1.2 9 .8 3-2 6-2 9-.8v13c-3-1.2-6-1.2-9 .8-3-2-6-2-9-.8z"/><path d="M12 6.3v13"/></svg>
           <h3>Case study</h3>
-          <p>How FaceFF 3D was built, with the failures left in.</p>
+          <p>How Face-Off 3D was built, with the failures left in.</p>
           <p><a href="case-study/index.html">Read the case study</a></p>
         </li>
         <li class="card empty">
@@ -478,7 +478,7 @@
       <h1>Help.</h1>
       <h2>Questions</h2>
       <div class="card">
-        <details><summary>Which picture works best?</summary><p>Sharp, facing the camera, with even light and nothing over the face. Avoid hoods, heavy shadows and close-up wide-angle selfies. If the person is smiling, say so in FaceFF 3D, or the smile gets built into the shape.</p></details>
+        <details><summary>Which picture works best?</summary><p>Sharp, facing the camera, with even light and nothing over the face. Avoid hoods, heavy shadows and close-up wide-angle selfies. If the person is smiling, say so in Face-Off 3D, or the smile gets built into the shape.</p></details>
         <details><summary>Does one photo give a whole head?</summary><p>It gives a whole head, but the depth is guessed. Add a side picture or place pins, then judge the result from the side.</p></details>
         <details><summary>Will more AI pictures make it more alike?</summary><p>Not necessarily. In our test on made-up faces, extra generated views did not clearly beat one good front picture.</p></details>
         <details><summary>Where do my pictures go?</summary><p>The fitting runs on your own computer. If you use the optional prompt to make more views, you upload your picture to Google Gemini yourself, under Google's terms.</p></details>
@@ -489,11 +489,11 @@
            which does the remembering for free. The forms live in the .github folder. -->
       <h2>Bugs and ideas</h2>
       <div class="card">
-        <p>This is FaceFF 3D 1.0. Tell me what broke, or what version 2 should do better. You need a free GitHub account, and what you write is public, so leave out photos of anyone who has not agreed.</p>
+        <p>This is Face-Off 3D 1.0. Tell me what broke, or what version 2 should do better. You need a free GitHub account, and what you write is public, so leave out photos of anyone who has not agreed.</p>
         <div class="actions">
-          <a class="btn main" href="https://github.com/faceff3d/faceff3d.github.io/issues/new?template=bug.md" target="_blank" rel="noopener">Report a bug</a>
-          <a class="btn" href="https://github.com/faceff3d/faceff3d.github.io/issues/new?template=idea.md" target="_blank" rel="noopener">Suggest an improvement</a>
-          <a class="btn" href="https://github.com/faceff3d/faceff3d.github.io/issues" target="_blank" rel="noopener">Read and comment</a>
+          <a class="btn main" href="https://github.com/Faceoff3d/faceoff3d.github.io/issues/new?template=bug.md" target="_blank" rel="noopener">Report a bug</a>
+          <a class="btn" href="https://github.com/Faceoff3d/faceoff3d.github.io/issues/new?template=idea.md" target="_blank" rel="noopener">Suggest an improvement</a>
+          <a class="btn" href="https://github.com/Faceoff3d/faceoff3d.github.io/issues" target="_blank" rel="noopener">Read and comment</a>
         </div>
       </div>
       <h2>Using this site</h2>
@@ -513,7 +513,7 @@
         <div>
           <p class="over">Meet the creator</p>
           <h1>Gamal Sheridan.</h1>
-          <p class="lead">A multimedia specialist and creative technologist in Cairo. He made FaceFF 3D because, again and again, a human face got the better of him.</p>
+          <p class="lead">A multimedia specialist and creative technologist in Cairo. He made Face-Off 3D because, again and again, a human face got the better of him.</p>
         </div>
       </div>
 
@@ -526,7 +526,7 @@
       <blockquote class="pull">What if one picture were enough to begin?</blockquote>
 
       <h2>Then came the days</h2>
-      <p class="story">The first piece of FaceFF 3D was saved on 1 December 2026. What followed was not a straight line. Faces came out folded into themselves. Heads that measured well still did not look like the person. Generating more views with AI, which sounded like the cure, did not clearly help when it was put to the test. Each answer opened the next problem, and the hours kept going in.</p>
+      <p class="story">The first piece of Face-Off 3D was saved on 1 December 2026. What followed was not a straight line. Faces came out folded into themselves. Heads that measured well still did not look like the person. Generating more views with AI, which sounded like the cure, did not clearly help when it was put to the test. Each answer opened the next problem, and the hours kept going in.</p>
       <ul class="tally">
         <li class="card"><b>24</b><span>days from the first saved change to 24 December</span></li>
         <li class="card"><b>300+</b><span>saved changes in the project's history</span></li>
@@ -545,9 +545,9 @@
 
     <!-- (◕‿◕✿)  The fine print. Small text, big legal energy. -->
     <footer>
-      <p>Falcon statue and sarcophagus: The Metropolitan Museum of Art, public domain. Trees, rock, bust and props: Poly Haven (CC0). Eyeball surface: “Human Eye” from Grab3D (CC0). Walking and diving motion: Mixamo. The character shown was built from seven reference pictures, starting from FaceFF 3D's free default head and body and finished in Blender.</p>
-      <p>This site sets no cookies and has no accounts or analytics; the company that hosts it may log visitors’ internet addresses. Blender is a trademark of the Blender Foundation; FaceFF 3D is not affiliated with it.</p>
-      <p>FaceFF 3D 1.0, designed and made by <strong>Gamal Sheridan</strong>.</p>
+      <p>Falcon statue and sarcophagus: The Metropolitan Museum of Art, public domain. Trees, rock, bust and props: Poly Haven (CC0). Eyeball surface: “Human Eye” from Grab3D (CC0). Walking and diving motion: Mixamo. The character shown was built from seven reference pictures, starting from Face-Off 3D's free default head and body and finished in Blender.</p>
+      <p>This site sets no cookies and has no accounts or analytics; the company that hosts it may log visitors’ internet addresses. Blender is a trademark of the Blender Foundation; Face-Off 3D is not affiliated with it.</p>
+      <p>Face-Off 3D 1.0, designed and made by <strong>Gamal Sheridan</strong>.</p>
       <button class="back" data-go="creator">Meet the creator</button><br>
       <button class="back" data-home>‹ Back to the wheel</button>
     </footer>

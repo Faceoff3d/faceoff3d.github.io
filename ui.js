@@ -96,7 +96,7 @@
     slide();
     if (changed) el.site.scrollTop = 0;
     const b = $('#tab-' + name);
-    document.title = `${b.dataset.title || b.textContent} · FaceFF 3D`;
+    document.title = `${b.dataset.title || b.textContent} · Face-Off 3D`;
   };
   function openTab(name) {                                    // from a tab or a button, wherever we are
     if (inSite()) { select(name); address('#' + name); }
@@ -380,13 +380,13 @@
   };
   el.site.inert = true;
 
-  // tell a visitor early if their machine cannot run FaceFF 3D itself
+  // tell a visitor early if their machine cannot run Face-Off 3D itself
   const ua = navigator.userAgent;
   const device = /iPhone/.test(ua) ? 'an iPhone' : /iPad/.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1) ? 'an iPad'
     : /Android/.test(ua) ? 'an Android device' : /Macintosh/.test(ua) ? 'a Mac' : /Linux/.test(ua) ? 'a Linux computer' : null;
   if (device) {
     $('#device').hidden = false;
-    $('#device').textContent = `You are on ${device}. FaceFF 3D runs only on Windows computers. You can read about it here and install it later on a PC.`;
+    $('#device').textContent = `You are on ${device}. Face-Off 3D runs only on Windows computers. You can read about it here and install it later on a PC.`;
   }
   setTimeout(() => { if (!document.body.classList.contains('ready') && !document.body.classList.contains('no-gl')) $('#slow').hidden = false; }, 15000);
 })();

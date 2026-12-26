@@ -6,9 +6,9 @@
 <meta name="author" content="Gamal Sheridan">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#e7d0da">
-<meta name="description" content="How FaceFF 3D was built, with what broke along the way.">
+<meta name="description" content="How Face-Off 3D was built, with what broke along the way.">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='15' fill='%23f3eef0'/%3E%3Ccircle cx='16' cy='16' r='8' fill='%234f8f8a'/%3E%3Ccircle cx='16' cy='16' r='3.6' fill='%23120c14'/%3E%3Ccircle cx='13' cy='13' r='1.6' fill='%23fff'/%3E%3C/svg%3E">
-<title>FaceFF 3D: a case study</title>
+<title>Face-Off 3D: a case study</title>
 <style>
 :root{
   --paper:#fbf8fb; --card:#ffffff; --tint:#f3edf5;
@@ -214,7 +214,7 @@ footer p{max-width:var(--text-w)}
   details>summary{list-style:none}
 }
 
-/* web pages inside the FaceFF 3D site */
+/* web pages inside the Face-Off 3D site */
 html,body{overflow-wrap:break-word}
 .back{padding:18px 0 0;font-size:14.5px}
 .back a{display:inline-block;padding:9px 16px;border:1px solid var(--line);border-radius:999px;background:var(--card);color:var(--ink);text-decoration:none}
@@ -243,7 +243,7 @@ html,body{overflow-wrap:break-word}
 </nav>
 
 <main>
-<nav class="back"><a href="../index.html">&larr; Back to FaceFF 3D</a></nav>
+<nav class="back"><a href="../index.html">&larr; Back to Face-Off 3D</a></nav>
 <header class="cover">
   <p class="kicker">A case study</p>
   <h1>Face<span class="dot">·</span>Off</h1>
@@ -257,7 +257,7 @@ html,body{overflow-wrap:break-word}
   <div class="hero">
     <figure>
       <img src="img/hero.jpg" alt="Two front views side by side: a reference picture of a young man and the 3D character built to match it">
-      <figcaption><b>The whole argument in one picture.</b> Left, an AI-made reference view of me. Right, my best Unreal MetaHuman character on 4 December (not FaceFF 3D's own output). Automated reviewers scored it 6.0 from the front and 5.4 overall, out of 10. I wanted 8. Keep that gap in mind; it drives everything below.</figcaption>
+      <figcaption><b>The whole argument in one picture.</b> Left, an AI-made reference view of me. Right, my best Unreal MetaHuman character on 4 December (not Face-Off 3D's own output). Automated reviewers scored it 6.0 from the front and 5.4 overall, out of 10. I wanted 8. Keep that gap in mind; it drives everything below.</figcaption>
     </figure>
   </div>
 </header>
@@ -270,7 +270,7 @@ html,body{overflow-wrap:break-word}
       <dt>The problem</dt>
       <dd>I wanted a 3D head that looks like a real person, made from pictures you can actually get. Faces have no hard edges to measure, and a few millimetres turns you into a stranger.</dd>
       <dt>What I built</dt>
-      <dd>FaceFF 3D, a Blender add-on and command line that bends a ready-made head until it matches your pictures, paints it with them, gives it eyes, hair, expressions and a body, and sends it to a game engine.</dd>
+      <dd>Face-Off 3D, a Blender add-on and command line that bends a ready-made head until it matches your pictures, paints it with them, gives it eyes, hair, expressions and a body, and sends it to a game engine.</dd>
       <dt>Where it got</dt>
       <dd>It works end to end, with 300+ saved changes behind it. Likeness is the unfinished part: strongest from the front, weak in depth, and never yet checked against a real person's true head shape.</dd>
       <dt>Biggest lesson</dt>
@@ -312,7 +312,7 @@ html,body{overflow-wrap:break-word}
 
 <section id="before" class="fresh">
   <h2><span class="no"><span>Chapter 2</span></span>Before the tool: revision 31 and counting</h2>
-  <p>FaceFF 3D did not start with a grand design. It started with a character on its thirty-first revision. There was a build script, a pile of knobs, AI-made reference views, and reviewers who saw each new version fresh.</p>
+  <p>Face-Off 3D did not start with a grand design. It started with a character on its thirty-first revision. There was a build script, a pile of knobs, AI-made reference views, and reviewers who saw each new version fresh.</p>
   <figure>
     <img src="img/prog03.jpg" alt="A real photo next to four versions of a game character head, one of which has very angry eyebrows">
     <figcaption><b>1 December.</b> A real photo, then the hand-built character (revision 31), then two AI repaints of its skin. The second head is the first repaint. It has not forgiven anyone.</figcaption>
@@ -470,7 +470,7 @@ html,body{overflow-wrap:break-word}
   </div>
   <p>Even then they did not fully pass. The test head scored 6 and 7 against a pass mark of 7. My own head scored 4, because the fit left my two eyes slightly unequal.</p>
   <h3>Hair, or: the wet black helmet era</h3>
-  <p>I gathered 114 free styles (73 for the scalp, the rest brows and facial hair) and checked every licence. Only 13 of the scalp styles were men's, and there was no free buzz cut or crew cut at all, so FaceFF 3D generates its own.</p>
+  <p>I gathered 114 free styles (73 for the scalp, the rest brows and facial hair) and checked every licence. Only 13 of the scalp styles were men's, and there was no free buzz cut or crew cut at all, so Face-Off 3D generates its own.</p>
   <figure>
     <img src="img/hairlib.jpg" alt="A grid of dozens of hairstyles on the same head">
     <figcaption><b>The library.</b> Somewhere in here is my haircut. Nobody has found it yet.</figcaption>
@@ -497,7 +497,7 @@ html,body{overflow-wrap:break-word}
       </tbody>
     </table>
   </div>
-  <p>By 4 December I was standing in Unreal at a full two metres, in a checked shirt, navy trousers and loafers. The clothes were the easy part to like. That character and its body are Unreal MetaHuman work, not FaceFF 3D's own output; FaceFF 3D's own bodies came later, on 23 December.</p>
+  <p>By 4 December I was standing in Unreal at a full two metres, in a checked shirt, navy trousers and loafers. The clothes were the easy part to like. That character and its body are Unreal MetaHuman work, not Face-Off 3D's own output; Face-Off 3D's own bodies came later, on 23 December.</p>
   <figure>
     <img src="img/outfit.jpg" alt="The finished character, fully dressed, from four angles">
     <figcaption><b>Two metres of me.</b> Four views, one outfit, no missing eyes.</figcaption>
@@ -542,7 +542,7 @@ html,body{overflow-wrap:break-word}
     <li><b>Three almost-identical pictures were worse than not fitting at all.</b> Tiny disagreements between them turned into millimetres of false depth. This one was fixable, and was fixed within a day: the same heads then gave 1.96 mm, which is not an independent test.</li>
     <li><b>Profiles barely entered the fit.</b> The tracker reads a true side view as a partial turn, so the picture that should settle depth mostly shrugs.</li>
   </ol>
-  <p>I also tried Google's learned head model as a shortcut. On the same kind of test it landed at 1.71 mm against 1.44 for doing nothing and 1.27 for FaceFF 3D. That test leans towards my own head family, so I treat it as a reason not to switch yet, and nothing more.</p>
+  <p>I also tried Google's learned head model as a shortcut. On the same kind of test it landed at 1.71 mm against 1.44 for doing nothing and 1.27 for Face-Off 3D. That test leans towards my own head family, so I treat it as a reason not to switch yet, and nothing more.</p>
 
   <h3>The day my day-one head beat me</h3>
   <p>On 21 December I ran the newest code on my own three photos and compared it, blind, with the head saved on 1 December. Three weeks of progress. Surely.</p>
@@ -579,7 +579,7 @@ html,body{overflow-wrap:break-word}
       <thead><tr><th>Checkpoint</th><th class="n">Likeness</th><th>Notes</th></tr></thead>
       <tbody>
         <tr><td>1 December, first fitting tool</td><td class="n">4 / 10</td><td>Recognisable from the front only</td></tr>
-        <tr><td>4 December, my Unreal character</td><td class="n">5.4 / 10</td><td>MetaHuman work, not FaceFF 3D's own output. Median of three reviewers; front 6.0, three-quarter 6.2, profile 6.0</td></tr>
+        <tr><td>4 December, my Unreal character</td><td class="n">5.4 / 10</td><td>MetaHuman work, not Face-Off 3D's own output. Median of three reviewers; front 6.0, three-quarter 6.2, profile 6.0</td></tr>
         <tr><td>25 December, a new character for the website</td><td class="n">7 / 10</td><td>Seven reference pictures, many hand rounds; scored before the last colour pass</td></tr>
       </tbody>
     </table>
@@ -591,7 +591,7 @@ html,body{overflow-wrap:break-word}
     <figcaption><b>The newest head, 25 December,</b> built for the website from seven reference pictures. My feedback on an earlier round, preserved without mercy: "That looks nothing like the actual person. The hair is amazing."</figcaption>
   </figure>
   <figure>
-    <img src="img/site.jpg" alt="The FaceFF 3D website: a large 3D head rising from a pink reflective lake between arches">
+    <img src="img/site.jpg" alt="The Face-Off 3D website: a large 3D head rising from a pink reflective lake between arches">
     <figcaption><b>Where it lives now.</b> A website prototype, not yet published, where the head rises out of a lake. Restraint was considered.</figcaption>
   </figure>
 </section>
@@ -650,7 +650,7 @@ html,body{overflow-wrap:break-word}
         <thead><tr><th>Date</th><th>Milestone</th></tr></thead>
         <tbody>
           <tr><td>Before 1 December</td><td>Hand-built game character, on its 31st revision by 1 December</td></tr>
-          <tr><td>1 December</td><td>FaceFit written, renamed Face-Off (now FaceFF 3D); foundation phase; first review: FAIL</td></tr>
+          <tr><td>1 December</td><td>FaceFit written, renamed Face-Off (now Face-Off 3D); foundation phase; first review: FAIL</td></tr>
           <tr><td>2 December</td><td>Parity, likeness tools, texture, expressions, eyes, hair</td></tr>
           <tr><td>3 to 4 December</td><td>Export, easier start, MetaHuman character in Unreal, body and clothes</td></tr>
           <tr><td>14 December</td><td>Finishing pass; experiment on 20 made-up faces</td></tr>
