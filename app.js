@@ -53,7 +53,7 @@
 
   const SINK = `
     uniform float grow;
-    float sink(vec2 q){ float d = length(q), b = 9.0 + d*0.12; return (13.0 + d*0.4)*(1.0 - smoothstep(d - b, d + b, grow)); }
+    float sink(vec2 q){ float d = length(q); return (13.0 + d*0.4)*(1.0 - smoothstep(d - 9.0, d + 9.0, grow)); }
     `;
 
   const TRI = `
@@ -967,10 +967,10 @@
   const linked = window.FaceOffUI.hash();                // a link straight to a tab skips the opening
   let IN = marks.enter + W.dive.entry * 2;
   while (IN < FRAMES - 34 && track[IN * 7 + 2] > 0.3) IN++;
-  const opening = !linked && !/[?&]nointro/.test(location.search);    // (state.bloom: seconds since the world began to rise)
+  const opening = !linked && !/[?&]nointro/.test(location.search);
   // atHome: the quiet view of the head. Nothing walks on from it until the visitor clicks.
   const state = { t: opening ? 35 : 135, goal: null, playing: !reduced, idle: 0, mode: opening ? 'intro' : 'walk', atHome: !linked,
-    overview: false, over: 0, splash: -1, section: null, it: 0, cx: 0.5, cy: -1, look: [0, 0.1], bloom: opening ? -6 : undefined };
+    overview: false, over: 0, splash: -1, section: null, it: 0, cx: 0.5, cy: -1, look: [0, 0.1] };
   if (!opening) document.body.classList.remove('intro');
   else document.body.classList.add('warming');          // draw the page's glass once, unseen, so it cannot stall later
   const EYE_I = [0, -34.39, 3.0], AT_I = [0, -22.39, 1.25];            // the quiet camera on the water
@@ -983,7 +983,7 @@
     document.body.classList.remove('intro', 'warming');
   };
   const replay = () => {
-    ui.site(false); state.bloom = -RISE; state.mode = 'intro'; state.it = 0; state.t = 35; state.goal = null; state.overview = false; holding = false;
+    ui.site(false); state.mode = 'intro'; state.it = 0; state.t = 35; state.goal = null; state.overview = false; holding = false;
     drops.length = 0; document.body.classList.remove('landing'); document.body.classList.add('intro', 'warming');
   };
   const stationAt = t => {
@@ -1303,7 +1303,7 @@
     gl.uniform1f(bodyP.u.plain, W.game ? 0 : 1);
     for (const person of body.people) {
       if (person.clip === 'dive') { if (diving) drawBody(person, time, 0, diveFrame); }
-      else if (Math.hypot(person.pos[0] - eye[0], person.pos[1] - eye[1]) < 70) drawBody(person, time, hush);
+      else if (Math.hypot(person.pos[0] - eye[0], person.pos[1] - eye[1]) < 45) drawBody(person, time, hush);
     }
     use(flatP, vp, clipZ, eye);
     gl.enable(gl.POLYGON_OFFSET_FILL); gl.polygonOffset(1, 1); draw(clay); gl.disable(gl.POLYGON_OFFSET_FILL);
@@ -1360,11 +1360,12 @@
     return new Float32Array([X[0] * S * s, X[1] * S * s, X[2] * S * s, 0, Y[0] * deep, Y[1] * deep, Y[2] * deep, 0,
       Z[0] * S * s, Z[1] * S * s, Z[2] * S * s, 0, O[0] + (X[0] * x + Z[0] * z) * S, O[1] + (X[1] * x + Z[1] * z) * S, O[2] + (X[2] * x + Z[2] * z) * S, 1]);
   };
-  const eyePop = () => {                                                // the eye surfaces gently and settles
-    const u = state.it - 3.6, [x, z, r] = L.eye;
+  const eyePop = () => {                                                // the eye jumps out of the water and settles
+    const u = state.it - 3.75, [x, z, r] = L.eye;
     if (u <= 0) return null;
-    const v = smoother(0, 1.4, u);
-    return { x, z: lerp(-r * 1.6, z, v), w: r * v, h: r * v };
+    const v = Math.min(1, u / 0.6), back = 1 + 2.4 * Math.pow(v - 1, 3) + 1.4 * Math.pow(v - 1, 2);
+    const grow = 1 - Math.exp(-u * 7) * Math.cos(u * 11), squash = Math.sin(u * 13) * Math.exp(-u * 4) * 0.17;
+    return { x, z: lerp(-r * 1.6, z, back), w: r * grow * (1 - squash), h: r * grow * (1 + squash) };
   };
   const drawLogo = (vp, cam, clipZ, at, time) => {
     const it = state.it;
@@ -1382,9 +1383,10 @@
       gl.uniform1f(letterP.u.fill, fill);
       gl.bindVertexArray(g.mesh.vao); gl.drawElements(gl.TRIANGLES, g.mesh.count, gl.UNSIGNED_INT, 0);
     }
-    if (it > 2.1) {                                                     // the red dot swells gently into place
-      const u = smooth(2.1, 3.1, it);
-      gl.uniformMatrix4fv(letterP.u.model, false, placed(at, L.dot[0], L.dot[1] - (1 - u) * 0.12, Math.max(0.001, u)));
+    if (it > 2.1) {                                                     // the red dot drops into place
+      const u = Math.min(1, (it - 2.1) / 0.36), after = Math.max(0, it - 2.46);
+      const z = L.dot[1] + (1 - u * u) * 1.1 + Math.abs(Math.sin(after * 15)) * Math.exp(-after * 7) * 0.09;
+      gl.uniformMatrix4fv(letterP.u.model, false, placed(at, L.dot[0], z));
       gl.uniform1f(letterP.u.fill, 1); gl.uniform1f(letterP.u.sweep, -9); gl.uniform3f(letterP.u.base, 0.80, 0.19, 0.16);
       gl.uniform3f(letterP.u.ink, 0.780, 0.204, 0.169);
       gl.bindVertexArray(ball.vao); gl.drawElements(gl.TRIANGLES, ball.count, gl.UNSIGNED_INT, 0);
@@ -1431,7 +1433,7 @@
     say(0.3, 'draw'); glyphs.forEach((g, i) => say(g.start + 0.36, 'letter', { i, x: side(g.mid) }));
     say(2.46, 'dot'); say(3.78, 'pop', { x: side(L.eye[0]) }); say(4.45, 'glance', { x: -0.5 }); say(5.0, 'glance', { x: 0.5 });
     say(RISE, 'rise'); say(LAND, 'land');
-    at(2.46, L.dot[0], 0.7, -0.18); at(3.78, L.eye[0], 1.3, -0.4); at(4.35, L.eye[0], 0.8, 0.18);
+    at(2.46, L.dot[0], 0.7, -0.35); at(3.78, L.eye[0], 1.3, -0.9); at(4.35, L.eye[0], 0.8, 0.35);
     at(RISE, 0, 3.0, -0.8); at(RISE + 0.35, 0, 3.6, 0.5);
     state.wet = it;
   };
@@ -1497,7 +1499,6 @@
   let last = performance.now(), time = 0, ambient = 0, slow = 0, frames = 0, sinceStart = 0, fps = 60, lastT = 0;
   const ui = window.FaceOffUI;
   let grow = 1e5;
-  const RIPPLE = 5.5;                                   // seconds the world takes to ripple in
 
   // ♻  ONE FRAME. This paints a single picture; it runs again and again, 24 times a second, like film.
   const frame = now => { if (!state.frozen) tick(now); };
@@ -1506,8 +1507,7 @@
     time += dt;
     if (frames >= 36 && !state.fixed && !state.wipe && !state.ask) {      // keep it smooth: a lighter picture on a slow device
       const ms = slow / frames; fps = 1000 / ms; frames = 0; slow = 0;
-      const opening_ = state.mode === 'intro' || state.bloom < RIPPLE;
-      if (!opening_ || ms > FRAME * 1.6) adapt(ms);
+      if (state.mode !== 'intro' || ms > FRAME * 1.6) adapt(ms);     // the picture holds still through the introduction
     }
     resize();
     state.fps = fps;
@@ -1528,16 +1528,15 @@
     // where we are on the walk
     if (state.mode === 'intro') {
       state.it += dt; state.t = 35 + Math.max(0, state.it - RISE) * FPS; fade.v = 1;
-      state.bloom = state.it - RISE;
+      const u = (state.it - RISE) / 2.9;
+      grow = state.it < RISE ? -20 : u >= 1 ? 1e5 : -12 + 270 * Math.pow(u, 2.3);
       splashes();
       if (state.it >= LAND && document.body.classList.contains('intro')) {   // the page fades in under the landing wordmark
         document.body.classList.add('landing'); document.body.classList.remove('intro', 'warming');
       }
       if (state.it > 0.6) document.body.classList.remove('warming');
       if (state.it >= END) finishIntro();
-    } else if (state.bloom !== undefined) state.bloom = Math.max(0, state.bloom) + dt;    // skipped early: it still ripples in
-    const b = state.bloom;
-    grow = b === undefined || b >= RIPPLE ? 1e5 : b < 0 ? -20 : -12 + 320 * Math.pow(b / RIPPLE, 1.7);
+    } else grow = 1e5;
     if (state.mode === 'intro') { /* the walk waits for the opening */ }
     else if (state.mode === 'leaving') {
       fade.v -= dt * 3.2;
@@ -1740,7 +1739,7 @@
     state.still = (state.still ?? 1) + ((state.atHome && !state.overview ? 1 : 0) - (state.still ?? 1)) * Math.min(1, dt * 2);
     gl.uniform1f(postP.u.still, state.still);
     state.mist = (state.mist ?? 1) + ((tier ? 0 : 1) - (state.mist ?? 1)) * Math.min(1, dt * 2);
-    gl.uniform1f(postP.u.thick, (state.bloom === undefined ? 1 : smooth(0.6, 4.6, state.bloom)) * (1 - 0.8 * hush) * (1 - keep) * (1 - state.over) * state.mist);
+    gl.uniform1f(postP.u.thick, (state.mode === 'intro' ? smooth(RISE + 0.6, END + 1.5, state.it) : 1) * (1 - 0.8 * hush) * (1 - keep) * (1 - state.over) * state.mist);
     gl.uniform1i(postP.u.rayStep, tier ? 3 : 1); gl.uniform1f(postP.u.tidy, phone() ? 1 : 0);
     gl.uniform1f(postP.u.time, time); gl.uniform1f(postP.u.under, smooth(1.3, -0.5, eye[2]) * (eye[2] < 0.6 ? 1 : 0));
     gl.uniform1f(postP.u.fade, Math.max(0, fade.v)); gl.uniform1f(postP.u.aspect, aspect); gl.uniform1f(postP.u.keep, keep);
@@ -1761,7 +1760,7 @@
         const w = vp[3] * m[12] + vp[7] * m[13] + vp[11] * m[14] + vp[15];
         rx = 0.5 + 0.5 * (vp[0] * m[12] + vp[4] * m[13] + vp[8] * m[14] + vp[12]) / w;
         ry = 0.5 + 0.5 * (vp[1] * m[12] + vp[5] * m[13] + vp[9] * m[14] + vp[13]) / w;
-        rr = land * 0.8; rs = 0.55 * Math.exp(-land * 3.2);
+        rr = land * 0.8; rs = Math.exp(-land * 3.2);
       }
     }
     gl.uniform2f(postP.u.ring, rr, rs); gl.uniform2f(postP.u.ringAt, rx, ry);
