@@ -167,8 +167,6 @@
   footer .back { margin-top: 8px; }
 
   #questions { scroll-margin-top: 140px; }
-  #sound-hint { position: fixed; z-index: 6; left: 50%; top: calc(50% + 34vmin); transform: translateX(-50%); padding: 7px 16px; border-radius: 99px; white-space: nowrap; pointer-events: none; font-size: 14px; color: #fff; background: rgba(48,28,66,.72); opacity: 0; visibility: hidden; transition: opacity .9s, visibility .9s; }
-  #sound-hint.on { opacity: 1; visibility: visible; }
   /* a slow device (app.js decides): no frosted glass, it is costly over a moving picture */
   body.lite .card { -webkit-backdrop-filter: none; backdrop-filter: none; }
   body.lite:not(.in-site) #tabs { -webkit-backdrop-filter: none; backdrop-filter: none; background: rgba(255,250,252,.86); }
@@ -326,7 +324,6 @@
     #controls button { font-size: 14px; opacity: 1; }
   }
   @media (max-width: 380px) { #tabs button { font-size: 13px; } #controls button { font-size: 13px; padding: 6px 5px; } #controls #skip { padding: 5px 9px; margin-left: 2px; } }
-  @media (prefers-reduced-motion: reduce) { .panel > *, #eye.flip, #caption.say > *, body.landing #intro > *, body.landing :is(#tabs, #dots, #controls, #note) { animation: none; } #thumb, .fade { transition: none; filter: none; } #loading i { animation: none; } body.ready #loading .ripple { transform: none; } }
 </style>
 </head>
 <body class="intro">
@@ -574,7 +571,6 @@
 <!-- (－_－) zzZ  THE WAITING ROOM. Three pulsing rings to keep you company while the 3D world downloads.
      It is big. It ate a lot of polygons. -->
 <div id="loading" role="status" aria-label="Loading"><span class="ripple" aria-hidden="true"><i></i><i></i><i></i></span><p id="slow" hidden>This is taking longer than usual. <button class="pill" onclick="location.reload()">Reload</button></p></div>
-<p id="sound-hint">Tap or click for sound</p>
 <!-- These two run at once, ahead of the big downloads, so the loading screen already moves at 24 and can be heard. -->
 <script src="fps.js"></script>
 <script src="sound.js"></script>

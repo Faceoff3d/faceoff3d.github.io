@@ -19,7 +19,7 @@
     return;
   }
   const floatSim = !!gl.getExtension('EXT_color_buffer_float');
-  const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const reduced = false;        // the introduction and its transitions play the same for everyone, "reduce motion" or not
 
   // (っ˘ڡ˘ς)  The 3D shapes arrive as one enormous string of gibberish (base64). We chew it back into numbers here.
   // ------------------------------------------------------------ data
@@ -967,7 +967,7 @@
   const linked = window.FaceOffUI.hash();                // a link straight to a tab skips the opening
   let IN = marks.enter + W.dive.entry * 2;
   while (IN < FRAMES - 34 && track[IN * 7 + 2] > 0.3) IN++;
-  const opening = !reduced && !linked && !/[?&]nointro/.test(location.search);    // (state.bloom: seconds since the world began to rise)
+  const opening = !linked && !/[?&]nointro/.test(location.search);    // (state.bloom: seconds since the world began to rise)
   // atHome: the quiet view of the head. Nothing walks on from it until the visitor clicks.
   const state = { t: opening ? 35 : 135, goal: null, playing: !reduced, idle: 0, mode: opening ? 'intro' : 'walk', atHome: !linked,
     overview: false, over: 0, splash: -1, section: null, it: 0, cx: 0.5, cy: -1, look: [0, 0.1], bloom: opening ? -6 : undefined };

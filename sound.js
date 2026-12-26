@@ -1,6 +1,6 @@
 /*  ♪♫ ヾ(´〇`)ﾉ ♪♫  sound.js, by Gamal Sheridan. Zero audio files: every plip is cooked from maths. */
 /* Sound. It is on from the start, loading screen included. Where a browser holds it back until the visitor touches
-   the page (most phones do), a line says so, and it begins with the first click, tap or key press.
+   the page (most phones do), it begins quietly with the first click, tap or key press, and nothing asks.
    The effects are made here, note by note, so there is nothing to download and nothing to license.
    Music: put a recording in assets/audio/ and name it in MUSIC below. */
 'use strict';
@@ -196,14 +196,12 @@
 
   // the loading screen has its own sound: a drop for each ring, booked a little ahead so a busy browser cannot hold it up
   let next = 0, beats = 0;
-  const hint = document.getElementById('sound-hint');
   const early = () => {
     const c = document.body.classList;
     return !c.contains('no-gl') && (!c.contains('ready') || c.contains('intro'));
   };
   const waiting = setInterval(() => {
-    if (!early()) { clearInterval(waiting); hint?.classList.remove('on'); return; }
-    hint?.classList.toggle('on', held());
+    if (!early()) { clearInterval(waiting); return; }
     if (held() || !on || document.hidden || document.body.classList.contains('ready')) return;
     if (next < ctx.currentTime) next = ctx.currentTime + 0.05;
     for (; next < ctx.currentTime + 1.5; next += 0.5) drip(SCALE[(beats++ % 3) * 2] / 2, { at: next - ctx.currentTime, peak: 0.06 });
