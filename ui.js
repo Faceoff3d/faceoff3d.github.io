@@ -63,17 +63,20 @@
   document.querySelectorAll('[data-home]').forEach(x => x.addEventListener('click', () => home()));
   on('#home', () => home());
   document.querySelectorAll('[data-walk]').forEach(x => x.addEventListener('click', () => home(0)));
-  document.querySelectorAll('[data-go]').forEach(x => x.addEventListener('click', () => openTab(x.dataset.go)));
+  document.querySelectorAll('[data-go]').forEach(x => x.addEventListener('click', () => {
+    openTab(x.dataset.go);
+    if (x.dataset.to) $('#' + x.dataset.to).scrollIntoView();
+  }));
 
   // ⊂(◉‿◉)つ  Tabs. The bit after # in the address picks the tab, so the browser's Back button still works. Manners.
   // ------------------------------------------------------------ tabs, and the browser's own Back button
-  const TABS = ['how', 'uses', 'install', 'research', 'help', 'creator'];
+  const TABS = ['how', 'uses', 'install', 'research', 'creator'];
   const TITLE = document.title;
   const tabs = $('#tabs'), thumb = $('#thumb');
   let tab = null;
   const inSite = () => document.body.classList.contains('in-site');
-  // the case study shares the research page, so an old #case address still finds it
-  const fromHash = () => { const h = location.hash.slice(1), name = h === 'case' ? 'research' : h; return TABS.includes(name) ? name : null; };
+  // old addresses still find their page: #case is on the research page, #help is at the foot of How it works
+  const fromHash = () => { const h = location.hash.slice(1), name = h === 'case' ? 'research' : h === 'help' ? 'how' : h; return TABS.includes(name) ? name : null; };
   const address = hash => {
     if (location.hash === hash) return;
     try { history.pushState(null, '', hash || location.pathname + location.search); } catch (e) { /* some browsers refuse on a file */ }
@@ -111,7 +114,7 @@
   });
   addEventListener('keydown', e => {
     if (!inSite() || e.ctrlKey || e.metaKey || e.altKey) return;
-    const k = '123456'.indexOf(e.key);
+    const k = '12345'.indexOf(e.key);
     if (k >= 0) openTab(TABS[k]);
   });
   addEventListener('popstate', () => {
@@ -291,12 +294,10 @@
     turned = performance.now(); window.FaceOffSound?.cue('flip');
     canvas.classList.remove('flip'); void canvas.offsetWidth; canvas.classList.add('flip');
   }
-  const eyeFrame = now => {
-    requestAnimationFrame(eyeFrame);
+  window.every24(now => {
     const dt = Math.min(0.05, Math.max(0, (now - before) / 1000)); before = now;
     draw(now, dt);
-  };
-  requestAnimationFrame(eyeFrame);
+  });
   // for checks
   window.FaceOffEye = { flip, draw: (now = performance.now()) => draw(now, 0.05), look, gaze };
 

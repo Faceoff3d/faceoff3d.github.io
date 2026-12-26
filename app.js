@@ -53,7 +53,7 @@
 
   const SINK = `
     uniform float grow;
-    float sink(vec2 q){ float d = length(q); return (13.0 + d*0.4)*(1.0 - smoothstep(d - 9.0, d + 9.0, grow)); }
+    float sink(vec2 q){ float d = length(q), b = 9.0 + d*0.12; return (13.0 + d*0.4)*(1.0 - smoothstep(d - b, d + b, grow)); }
     `;
 
   const TRI = `
@@ -175,7 +175,8 @@
     void main(){ if (wp.z < clipZ) discard; o = vec4(vec3(1.0,0.89,0.66)*(0.93 + 0.12*sin(time*2.4 + wp.z*7.0)), 1.0); }`);
 
   const labelP = compile(SINK + `
-    in vec3 p; in vec4 c; uniform mat4 vp; out vec3 col; out vec3 wp; void main(){ wp = p; wp.z -= sink(p.xy); col = c.rgb; gl_Position = vp*vec4(wp,1.0); }`, `
+    in vec3 p; in vec4 c; in vec3 m0; uniform mat4 vp; uniform float larger; out vec3 col; out vec3 wp;
+    void main(){ wp = m0 + (p - m0)*larger; wp.z -= sink(wp.xy); col = c.rgb; gl_Position = vp*vec4(wp,1.0); }`, `
     in vec3 col; in vec3 wp; uniform float clipZ; out vec4 o;
     void main(){ if (wp.z < clipZ) discard; o = vec4(col*0.99, 1.0); }`);
 
@@ -542,7 +543,8 @@
     }`;
   const postP = compile(flat2d, GRAIN + `
     in vec2 uv; uniform sampler2D tex, soft, bloom, held, depth;
-    uniform float time, under, fade, aspect, keep, focus, veil, warp, speed;
+    uniform float time, under, fade, aspect, keep, focus, veil, warp, speed, tidy;
+    uniform int rayStep;
     uniform vec2 res, ring, ringAt; uniform vec4 crisp; uniform float crispness; out vec4 o;
     uniform sampler2D mist; uniform mat4 inv; uniform vec3 from; uniform float thick, still;
     float luma(vec3 c){ return dot(c, vec3(0.299, 0.587, 0.114)); }
@@ -579,21 +581,21 @@
       float zb = texture(depth, q).r*2.0 - 1.0;
       float z = 150.0/(500.15 - zb*499.85);
       float dof = smoothstep(focus*1.45, focus*5.0, z)*0.62 + (1.0 - smoothstep(focus*0.22, focus*0.6, z))*0.75;
-      float blur = clamp(max(dof*(1.0 - 0.45*still), smoothstep(0.2, 0.92, r2)*(0.95 - 0.68*still)), 0.0, 1.0);
+      float blur = clamp(max(dof*(1.0 - 0.45*still), smoothstep(0.2, 0.92, r2)*(0.95 - 0.68*still)*(1.0 - 0.7*tidy)), 0.0, 1.0)*(1.0 - 0.45*tidy);
       vec2 off = abs(q - crisp.xy) - crisp.zw;                                 // the wordmark in flight is left sharp
       float mine = crispness*(1.0 - smoothstep(0.0, 0.025, max(off.x, off.y)));
       blur *= 1.0 - mine;
-      vec2 ab = d*(0.0012 + r2*0.0085)*(1.0 - mine);                           // colour fringes toward the edges
+      vec2 ab = d*(0.0012 + r2*0.0085)*(1.0 - mine)*(1.0 - 0.75*tidy);                           // colour fringes toward the edges
       vec3 sharp = vec3(texture(tex, q + ab).r, texture(tex, q).g, texture(tex, q - ab).b);
       vec3 wide = vec3(texture(soft, q + ab*1.7).r, texture(soft, q).g, texture(soft, q - ab*1.7).b);
       vec3 c = mix(sharp, wide, blur);
       if (thick > 0.001) c = mix(misted(c, q, zb), c, mine);
-      c = mix(c, 1.0 - (1.0 - c)*(1.0 - wide*0.5), 0.19);                      // dreamy diffusion
+      c = mix(c, 1.0 - (1.0 - c)*(1.0 - wide*0.5), 0.19 - 0.1*tidy);                      // dreamy diffusion
       c = 1.0 - (1.0 - c)*(1.0 - texture(bloom, q).rgb*0.55);
 
       vec2 way = (vec2(-0.05, 1.18) - q)/20.0; float rays = 0.0;                // light falling from the upper left
-      for (int i = 1; i <= 20; i++) rays += max(luma(texture(soft, q + way*float(i)*0.75).rgb) - 0.70, 0.0)*(1.0 - float(i)/21.0);
-      c += vec3(1.0, 0.86, 0.76)*rays*0.075;
+      for (int i = 1; i <= 20; i += rayStep) rays += max(luma(texture(soft, q + way*float(i)*0.75).rgb) - 0.70, 0.0)*(1.0 - float(i)/21.0);
+      c += vec3(1.0, 0.86, 0.76)*rays*0.075*float(rayStep);
       float leak = exp(-dot((uv - vec2(0.02, 1.0))*A, (uv - vec2(0.02, 1.0))*A)*1.5)*(0.85 + 0.15*sin(time*0.45));
       c = 1.0 - (1.0 - c)*(1.0 - vec3(1.0, 0.72, 0.60)*leak*0.20);
       if (keep > 0.0) c = mix(c, texture(held, q).rgb, keep);
@@ -608,7 +610,7 @@
       vec3 water = mix(vec3(0.30,0.27,0.46), vec3(0.70,0.57,0.72), smoothstep(0.0, 1.1, q.y));
       water += 0.07*sin(q.x*31.0 + sin(q.y*13.0 + time)*3.0 + time*1.7)*smoothstep(0.3, 1.0, q.y);
       c = mix(c, water, under*0.8);
-      c += grain(uv*res/1.4, time)*0.105*(1.0 - 0.45*l);
+      c += grain(uv*res/1.4, time)*0.105*(1.0 - 0.45*l)*(1.0 - 0.7*tidy);
       o = vec4(mix(vec3(0.905, 0.815, 0.855), c, veil)*fade, 1.0);
     }`);
 
@@ -664,9 +666,9 @@
     }
     return { t, f, w, h, dt, free() { gl.deleteTexture(t); if (dt) gl.deleteTexture(dt); gl.deleteFramebuffer(f); own.forEach(r => gl.deleteRenderbuffer(r)); } };
   };
-  const multisample = (w, h) => {
+  const multisample = (w, h, smoothed) => {
     const f = gl.createFramebuffer(), c = gl.createRenderbuffer(), d = gl.createRenderbuffer();
-    const n = Math.min(devicePixelRatio > 1.2 ? 2 : 4, gl.getParameter(gl.MAX_SAMPLES));
+    const n = smoothed ? Math.min(devicePixelRatio > 1.2 ? 2 : 4, gl.getParameter(gl.MAX_SAMPLES)) : 0;
     gl.bindFramebuffer(gl.FRAMEBUFFER, f);
     gl.bindRenderbuffer(gl.RENDERBUFFER, c); gl.renderbufferStorageMultisample(gl.RENDERBUFFER, n, gl.RGBA8, w, h);
     gl.framebufferRenderbuffer(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.RENDERBUFFER, c);
@@ -675,14 +677,41 @@
     return { f, w, h, free() { gl.deleteFramebuffer(f); gl.deleteRenderbuffer(c); gl.deleteRenderbuffer(d); } };
   };
 
-  let scale = Math.min(devicePixelRatio || 1, 1.5), main, resolved, refl, glowA, glowB, softA, soft, held, snap, fresh, holding = false;
+  // How sharp. Sizes are counted on the shorter side of the picture: phones draw 480p and climb to 720p when they
+  // can keep up; computers never go under 720p. A screen with fewer pixels than that is simply drawn one for one.
+  const phone = () => matchMedia('(pointer: coarse)').matches && Math.min(innerWidth, innerHeight) < 600;
+  const limits = () => {
+    const dpr = devicePixelRatio || 1, short = Math.max(1, Math.min(innerWidth, innerHeight));
+    const low = Math.min(dpr, (phone() ? 480 : 720) / short);
+    const high = phone() ? 720 / short : Math.max(1.5, Math.min(2, Math.sqrt(3.7e6 / (innerWidth * innerHeight || 1))));
+    return [low, Math.max(low, Math.min(dpr, high))];
+  };
+  const within2 = (v, [a, b]) => Math.max(a, Math.min(b, v));
+  let scale = within2(phone() ? (limits()[0] + limits()[1]) / 2 : 1.5, limits()), main, resolved, refl, glowA, glowB, softA, soft, held, snap, fresh, holding = false;
+  // tier 0: everything. 1: no mist, shorter light rays, no frosted glass. 2: no anti-aliasing, reflection every other frame.
+  let tier = 0, good = 0, patience = 1, rose = false, turn = 0, stale = true;
+  const adapt = ms => {
+    const [low, high] = limits();
+    if (ms > FRAME * 1.12) {                              // missing the 24 a second: give something up
+      good = 0;
+      if (rose) patience = Math.min(8, patience * 2);     // it went up and could not stay there: wait longer next time
+      rose = false;
+      if (tier === 0) tier = 1; else if (scale > low + 0.01) scale = Math.max(low, scale - 0.15); else tier = 2;
+    } else if (ms > FRAME * 1.04) good = 0;
+    else if (++good >= patience) {                        // room to spare for a while: take some back
+      good = 0; rose = true;
+      if (tier === 2) tier = 1; else if (scale < high - 0.01) scale = Math.min(high, scale + 0.1); else tier = 0;
+    }
+    document.body.classList.toggle('lite', tier > 0);
+  };
   const resize = () => {
+    if (!state.fixed) scale = within2(scale, limits());
     const w = Math.max(2, Math.round(innerWidth * scale)), h = Math.max(2, Math.round(innerHeight * scale));
-    if (canvas.width === w && canvas.height === h && main) return;
+    if (canvas.width === w && canvas.height === h && main && main.smoothed === tier < 2) return;
     canvas.width = w; canvas.height = h;
     [main, resolved, refl, glowA, glowB, softA, soft, held, snap, fresh].forEach(x => x && x.free());
     state.wipe = null; window.FaceOffUI.wipeEnd();
-    main = multisample(w, h); resolved = target(w, h, 'texture'); held = target(w, h, false); holding = false; snap = target(w, h, false); fresh = target(w, h, false);
+    main = multisample(w, h, tier < 2); main.smoothed = tier < 2; stale = true; resolved = target(w, h, 'texture'); held = target(w, h, false); holding = false; snap = target(w, h, false); fresh = target(w, h, false);
     softA = target(w >> 1, h >> 1, false); soft = target(w >> 1, h >> 1, false);
     refl = target(w >> 1, h >> 1, true); glowA = target(w >> 2, h >> 2, false); glowB = target(w >> 2, h >> 2, false);
   };
@@ -711,6 +740,18 @@
   };
   const staticM = mesh(W.static), farM = mesh(W.far), glowM = mesh(W.glow), picM = mesh(W.pics), labelM = mesh(W.labels);
   const pearls = W.pearls.map(mesh), headParts = W.headParts.map(mesh), clay = mesh(W.fit.clay), rockM = mesh(W.rock);
+  // Each plinth's name grows about its own middle. Anything taller than a plinth face (the words on a board) is left as it is.
+  {
+    const p = view(Float32Array, W.labels.pos), at = Float32Array.from(p), sums = W.stations.map(() => [0, 0, 0, 0]), near = [];
+    for (let i = 0; i < p.length; i += 3) {
+      let best = -1, far = 1e9;
+      if (p[i + 2] < 0.2) W.stations.forEach((s, k) => { const d = Math.hypot(p[i] - s.pos[0], p[i + 1] - s.pos[1]); if (d < far) { far = d; best = k; } });
+      near.push(best);
+      if (best >= 0) { const s = sums[best]; s[0] += p[i]; s[1] += p[i + 1]; s[2] += p[i + 2]; s[3]++; }
+    }
+    near.forEach((k, i) => { if (k >= 0) for (let a = 0; a < 3; a++) at[i * 3 + a] = sums[k][a] / sums[k][3]; });
+    gl.bindVertexArray(labelM.vao); attrib(4, buf(at), 3, gl.FLOAT, false); gl.bindVertexArray(null);
+  }
 
   // ------------------------------------------------------------ the things round the water
   const D = window.DECOR;
@@ -926,10 +967,10 @@
   const linked = window.FaceOffUI.hash();                // a link straight to a tab skips the opening
   let IN = marks.enter + W.dive.entry * 2;
   while (IN < FRAMES - 34 && track[IN * 7 + 2] > 0.3) IN++;
-  const opening = !reduced && !linked && !/[?&]nointro/.test(location.search);
+  const opening = !reduced && !linked && !/[?&]nointro/.test(location.search);    // (state.bloom: seconds since the world began to rise)
   // atHome: the quiet view of the head. Nothing walks on from it until the visitor clicks.
   const state = { t: opening ? 35 : 135, goal: null, playing: !reduced, idle: 0, mode: opening ? 'intro' : 'walk', atHome: !linked,
-    overview: false, over: 0, splash: -1, section: null, it: 0, cx: 0.5, cy: -1, look: [0, 0.1] };
+    overview: false, over: 0, splash: -1, section: null, it: 0, cx: 0.5, cy: -1, look: [0, 0.1], bloom: opening ? -6 : undefined };
   if (!opening) document.body.classList.remove('intro');
   else document.body.classList.add('warming');          // draw the page's glass once, unseen, so it cannot stall later
   const EYE_I = [0, -34.39, 3.0], AT_I = [0, -22.39, 1.25];            // the quiet camera on the water
@@ -942,7 +983,7 @@
     document.body.classList.remove('intro', 'warming');
   };
   const replay = () => {
-    ui.site(false); state.mode = 'intro'; state.it = 0; state.t = 35; state.goal = null; state.overview = false; holding = false;
+    ui.site(false); state.bloom = -RISE; state.mode = 'intro'; state.it = 0; state.t = 35; state.goal = null; state.overview = false; holding = false;
     drops.length = 0; document.body.classList.remove('landing'); document.body.classList.add('intro', 'warming');
   };
   const stationAt = t => {
@@ -1244,7 +1285,7 @@
     for (const m of rockM.data.at) { gl.uniformMatrix4fv(rockP.u.model, false, m); draw(rockM); }
     drawDecor(vp, eye, clipZ, time, mirrored);
     use(picP, vp, clipZ, eye); bind(0, tex.views.t, picP.u.tex); draw(picM);
-    use(labelP, vp, clipZ, eye); draw(labelM);
+    use(labelP, vp, clipZ, eye); gl.uniform1f(labelP.u.larger, phone() ? 1.7 : 1); draw(labelM);
     use(headP, vp, clipZ, eye);
     for (const h of heads) {
       if (mirrored && h.name !== 'Hero' && h.name !== 'WakeHead') continue;
@@ -1262,7 +1303,7 @@
     gl.uniform1f(bodyP.u.plain, W.game ? 0 : 1);
     for (const person of body.people) {
       if (person.clip === 'dive') { if (diving) drawBody(person, time, 0, diveFrame); }
-      else if (Math.hypot(person.pos[0] - eye[0], person.pos[1] - eye[1]) < 45) drawBody(person, time, hush);
+      else if (Math.hypot(person.pos[0] - eye[0], person.pos[1] - eye[1]) < 70) drawBody(person, time, hush);
     }
     use(flatP, vp, clipZ, eye);
     gl.enable(gl.POLYGON_OFFSET_FILL); gl.polygonOffset(1, 1); draw(clay); gl.disable(gl.POLYGON_OFFSET_FILL);
@@ -1319,12 +1360,11 @@
     return new Float32Array([X[0] * S * s, X[1] * S * s, X[2] * S * s, 0, Y[0] * deep, Y[1] * deep, Y[2] * deep, 0,
       Z[0] * S * s, Z[1] * S * s, Z[2] * S * s, 0, O[0] + (X[0] * x + Z[0] * z) * S, O[1] + (X[1] * x + Z[1] * z) * S, O[2] + (X[2] * x + Z[2] * z) * S, 1]);
   };
-  const eyePop = () => {                                                // the eye jumps out of the water and settles
-    const u = state.it - 3.75, [x, z, r] = L.eye;
+  const eyePop = () => {                                                // the eye surfaces gently and settles
+    const u = state.it - 3.6, [x, z, r] = L.eye;
     if (u <= 0) return null;
-    const v = Math.min(1, u / 0.6), back = 1 + 2.4 * Math.pow(v - 1, 3) + 1.4 * Math.pow(v - 1, 2);
-    const grow = 1 - Math.exp(-u * 7) * Math.cos(u * 11), squash = Math.sin(u * 13) * Math.exp(-u * 4) * 0.17;
-    return { x, z: lerp(-r * 1.6, z, back), w: r * grow * (1 - squash), h: r * grow * (1 + squash) };
+    const v = smoother(0, 1.4, u);
+    return { x, z: lerp(-r * 1.6, z, v), w: r * v, h: r * v };
   };
   const drawLogo = (vp, cam, clipZ, at, time) => {
     const it = state.it;
@@ -1342,10 +1382,9 @@
       gl.uniform1f(letterP.u.fill, fill);
       gl.bindVertexArray(g.mesh.vao); gl.drawElements(gl.TRIANGLES, g.mesh.count, gl.UNSIGNED_INT, 0);
     }
-    if (it > 2.1) {                                                     // the red dot drops into place
-      const u = Math.min(1, (it - 2.1) / 0.36), after = Math.max(0, it - 2.46);
-      const z = L.dot[1] + (1 - u * u) * 1.1 + Math.abs(Math.sin(after * 15)) * Math.exp(-after * 7) * 0.09;
-      gl.uniformMatrix4fv(letterP.u.model, false, placed(at, L.dot[0], z));
+    if (it > 2.1) {                                                     // the red dot swells gently into place
+      const u = smooth(2.1, 3.1, it);
+      gl.uniformMatrix4fv(letterP.u.model, false, placed(at, L.dot[0], L.dot[1] - (1 - u) * 0.12, Math.max(0.001, u)));
       gl.uniform1f(letterP.u.fill, 1); gl.uniform1f(letterP.u.sweep, -9); gl.uniform3f(letterP.u.base, 0.80, 0.19, 0.16);
       gl.uniform3f(letterP.u.ink, 0.780, 0.204, 0.169);
       gl.bindVertexArray(ball.vao); gl.drawElements(gl.TRIANGLES, ball.count, gl.UNSIGNED_INT, 0);
@@ -1392,7 +1431,7 @@
     say(0.3, 'draw'); glyphs.forEach((g, i) => say(g.start + 0.36, 'letter', { i, x: side(g.mid) }));
     say(2.46, 'dot'); say(3.78, 'pop', { x: side(L.eye[0]) }); say(4.45, 'glance', { x: -0.5 }); say(5.0, 'glance', { x: 0.5 });
     say(RISE, 'rise'); say(LAND, 'land');
-    at(2.46, L.dot[0], 0.7, -0.35); at(3.78, L.eye[0], 1.3, -0.9); at(4.35, L.eye[0], 0.8, 0.35);
+    at(2.46, L.dot[0], 0.7, -0.18); at(3.78, L.eye[0], 1.3, -0.4); at(4.35, L.eye[0], 0.8, 0.18);
     at(RISE, 0, 3.0, -0.8); at(RISE + 0.35, 0, 3.6, 0.5);
     state.wet = it;
   };
@@ -1405,7 +1444,7 @@
     const data = new Float32Array(24);
     drops.splice(0, 6).forEach((d, i) => data.set(d, i * 4));
     if (drops.length > 24) drops.splice(0, drops.length - 24);
-    for (let pass = 0; pass < 2; pass++) {
+    for (let pass = 0; pass < 5; pass++) {
       gl.bindFramebuffer(gl.FRAMEBUFFER, simB.f);
       bind(0, simA.t, simP.u.prev);
       gl.uniform4fv(simP.u.drop, pass === 0 ? data : new Float32Array(24));
@@ -1454,23 +1493,21 @@
   };
 
   const fade = { v: 0 };
+  const FRAME = 1000 / 24;
   let last = performance.now(), time = 0, ambient = 0, slow = 0, frames = 0, sinceStart = 0, fps = 60, lastT = 0;
   const ui = window.FaceOffUI;
   let grow = 1e5;
+  const RIPPLE = 5.5;                                   // seconds the world takes to ripple in
 
-  // ♻  ONE FRAME. This paints a single picture; it runs again and again, about 60 times a second. A flip book with anxiety.
-  const frame = now => {
-    requestAnimationFrame(frame);
-    if (!state.frozen) tick(now);
-  };
+  // ♻  ONE FRAME. This paints a single picture; it runs again and again, 24 times a second, like film.
+  const frame = now => { if (!state.frozen) tick(now); };
   const tick = now => {
-    const dt = Math.min(0.05, (now - last) / 1000); frames++; slow += Math.min(34, now - last); last = now;   // a single stall is not a slow computer
+    const dt = Math.min(0.05, (now - last) / 1000); frames++; slow += Math.min(100, now - last); last = now;   // a single stall is not a slow computer
     time += dt;
-    if (frames >= 45 && !state.fixed && !state.wipe && !state.ask) {                                    // keep it smooth: fewer pixels on a slow computer
+    if (frames >= 36 && !state.fixed && !state.wipe && !state.ask) {      // keep it smooth: a lighter picture on a slow device
       const ms = slow / frames; fps = 1000 / ms; frames = 0; slow = 0;
-      const top = Math.min(devicePixelRatio || 1, 1.5);
-      if (ms > 24 && scale > 0.65) scale = Math.max(0.65, scale - 0.15);
-      else if (ms < 17.5 && scale < top) scale = Math.min(top, scale + 0.1);
+      const opening_ = state.mode === 'intro' || state.bloom < RIPPLE;
+      if (!opening_ || ms > FRAME * 1.6) adapt(ms);
     }
     resize();
     state.fps = fps;
@@ -1491,15 +1528,16 @@
     // where we are on the walk
     if (state.mode === 'intro') {
       state.it += dt; state.t = 35 + Math.max(0, state.it - RISE) * FPS; fade.v = 1;
-      const u = (state.it - RISE) / 2.9;
-      grow = state.it < RISE ? -20 : u >= 1 ? 1e5 : -12 + 270 * Math.pow(u, 2.3);
+      state.bloom = state.it - RISE;
       splashes();
       if (state.it >= LAND && document.body.classList.contains('intro')) {   // the page fades in under the landing wordmark
         document.body.classList.add('landing'); document.body.classList.remove('intro', 'warming');
       }
       if (state.it > 0.6) document.body.classList.remove('warming');
       if (state.it >= END) finishIntro();
-    } else grow = 1e5;
+    } else if (state.bloom !== undefined) state.bloom = Math.max(0, state.bloom) + dt;    // skipped early: it still ripples in
+    const b = state.bloom;
+    grow = b === undefined || b >= RIPPLE ? 1e5 : b < 0 ? -20 : -12 + 320 * Math.pow(b / RIPPLE, 1.7);
     if (state.mode === 'intro') { /* the walk waits for the opening */ }
     else if (state.mode === 'leaving') {
       fade.v -= dt * 3.2;
@@ -1627,11 +1665,15 @@
     }
 
     // 1. the reflection: the same world, upside down
-    gl.bindFramebuffer(gl.FRAMEBUFFER, refl.f); gl.viewport(0, 0, refl.w, refl.h);
-    gl.clear(gl.DEPTH_BUFFER_BIT);
-    const mirror = new Float32Array([1, 0, 0, 0, 0, 1, 0, 0, 0, 0, -1, 0, 0, 0, 0, 1]);
-    drawWorld(mul(vp, mirror), [eye[0], eye[1], -eye[2]], -0.02, time, sinceStart, true, hush);
-    if (logo && logo.f < 0.5) drawLogo(mul(vp, mirror), [eye[0], eye[1], -eye[2]], -0.02, logo, time);
+    turn ^= 1;
+    if (tier < 2 || turn || stale) {
+      stale = false;
+      gl.bindFramebuffer(gl.FRAMEBUFFER, refl.f); gl.viewport(0, 0, refl.w, refl.h);
+      gl.clear(gl.DEPTH_BUFFER_BIT);
+      const mirror = new Float32Array([1, 0, 0, 0, 0, 1, 0, 0, 0, 0, -1, 0, 0, 0, 0, 1]);
+      drawWorld(mul(vp, mirror), [eye[0], eye[1], -eye[2]], -0.02, time, sinceStart, true, hush);
+      if (logo && logo.f < 0.5) drawLogo(mul(vp, mirror), [eye[0], eye[1], -eye[2]], -0.02, logo, time);
+    }
 
     // 2. the world and the water
     gl.bindFramebuffer(gl.FRAMEBUFFER, main.f); gl.viewport(0, 0, main.w, main.h);
@@ -1697,7 +1739,9 @@
     gl.uniformMatrix4fv(postP.u.inv, false, camera.inverse); gl.uniform3fv(postP.u.from, eye);
     state.still = (state.still ?? 1) + ((state.atHome && !state.overview ? 1 : 0) - (state.still ?? 1)) * Math.min(1, dt * 2);
     gl.uniform1f(postP.u.still, state.still);
-    gl.uniform1f(postP.u.thick, (state.mode === 'intro' ? smooth(RISE + 0.6, END + 1.5, state.it) : 1) * (1 - 0.8 * hush) * (1 - keep) * (1 - state.over));
+    state.mist = (state.mist ?? 1) + ((tier ? 0 : 1) - (state.mist ?? 1)) * Math.min(1, dt * 2);
+    gl.uniform1f(postP.u.thick, (state.bloom === undefined ? 1 : smooth(0.6, 4.6, state.bloom)) * (1 - 0.8 * hush) * (1 - keep) * (1 - state.over) * state.mist);
+    gl.uniform1i(postP.u.rayStep, tier ? 3 : 1); gl.uniform1f(postP.u.tidy, phone() ? 1 : 0);
     gl.uniform1f(postP.u.time, time); gl.uniform1f(postP.u.under, smooth(1.3, -0.5, eye[2]) * (eye[2] < 0.6 ? 1 : 0));
     gl.uniform1f(postP.u.fade, Math.max(0, fade.v)); gl.uniform1f(postP.u.aspect, aspect); gl.uniform1f(postP.u.keep, keep);
     gl.uniform1f(postP.u.focus, Math.hypot(...sub(at, eye)));
@@ -1717,7 +1761,7 @@
         const w = vp[3] * m[12] + vp[7] * m[13] + vp[11] * m[14] + vp[15];
         rx = 0.5 + 0.5 * (vp[0] * m[12] + vp[4] * m[13] + vp[8] * m[14] + vp[12]) / w;
         ry = 0.5 + 0.5 * (vp[1] * m[12] + vp[5] * m[13] + vp[9] * m[14] + vp[13]) / w;
-        rr = land * 0.8; rs = Math.exp(-land * 3.2);
+        rr = land * 0.8; rs = 0.55 * Math.exp(-land * 3.2);
       }
     }
     gl.uniform2f(postP.u.ring, rr, rs); gl.uniform2f(postP.u.ringAt, rx, ry);
@@ -1768,7 +1812,7 @@
     else if (opening) { tick(performance.now()); state.it = 0; drops.length = 0; }   // the slow first frame happens under the cover
     ui.loaded(() => {
       document.body.classList.add('ready');
-      last = performance.now(); requestAnimationFrame(frame);
+      last = performance.now(); window.every24(frame);
     });
   });
 })();

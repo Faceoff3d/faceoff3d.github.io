@@ -166,6 +166,13 @@
   .back:hover { text-decoration: underline; text-underline-offset: 4px; }
   footer .back { margin-top: 8px; }
 
+  #questions { scroll-margin-top: 140px; }
+  #sound-hint { position: fixed; z-index: 6; left: 50%; top: calc(50% + 34vmin); transform: translateX(-50%); padding: 7px 16px; border-radius: 99px; white-space: nowrap; pointer-events: none; font-size: 14px; color: #fff; background: rgba(48,28,66,.72); opacity: 0; visibility: hidden; transition: opacity .9s, visibility .9s; }
+  #sound-hint.on { opacity: 1; visibility: visible; }
+  /* a slow device (app.js decides): no frosted glass, it is costly over a moving picture */
+  body.lite .card { -webkit-backdrop-filter: none; backdrop-filter: none; }
+  body.lite:not(.in-site) #tabs { -webkit-backdrop-filter: none; backdrop-filter: none; background: rgba(255,250,252,.86); }
+
   /* ------------------------------------------------ words arrive out of a soft blur, one after another */
   @keyframes settle { from { opacity: 0; translate: 0 16px; filter: blur(10px); } }
   @keyframes drift { from { opacity: 0; translate: 0 16px; } }
@@ -304,6 +311,21 @@
     #note { left: auto; right: calc(14px + var(--right)); transform: none; width: auto; white-space: nowrap; bottom: calc(1px + var(--bottom)); font-size: 9px; }
     .page { padding-top: calc(54px + var(--top)); }
   }
+  /* phones held upright: bigger words with a firmer edge, so they read over a bright sky */
+  @media (max-width: 600px) {
+    #tabs button { font-size: 14px; font-weight: 600; }
+    #scrim { height: 48vh; background: linear-gradient(rgba(28,14,46,0), rgba(28,14,46,.7) 45%, rgba(28,14,46,.9)); }
+    #caption, #intro h1, #intro .hint, #controls { text-shadow: 0 1px 2px rgba(20,6,34,.95), 0 0 12px rgba(20,6,34,.85); }
+    #num { font-size: 13px; font-weight: 600; opacity: 1; }
+    #caption h2 { font-size: 29px; }
+    #line { font-size: 17px; line-height: 1.4; }
+    #intro h1 { font-size: 26px; }
+    #intro .hint { display: block; font-size: 13px; opacity: 1; }
+    .pill { font-size: 16px; min-height: 46px; background: rgba(36,18,54,.66); }
+    .pill.light { background: rgba(255,250,247,.97); }
+    #controls button { font-size: 14px; opacity: 1; }
+  }
+  @media (max-width: 380px) { #tabs button { font-size: 13px; } #controls button { font-size: 13px; padding: 6px 5px; } #controls #skip { padding: 5px 9px; margin-left: 2px; } }
   @media (prefers-reduced-motion: reduce) { .panel > *, #eye.flip, #caption.say > *, body.landing #intro > *, body.landing :is(#tabs, #dots, #controls, #note) { animation: none; } #thumb, .fade { transition: none; filter: none; } #loading i { animation: none; } body.ready #loading .ripple { transform: none; } }
 </style>
 </head>
@@ -323,7 +345,6 @@
     <button role="tab" id="tab-uses" aria-controls="sec-uses" aria-selected="false" data-go="uses" data-face="brow">Uses</button>
     <button role="tab" id="tab-install" aria-controls="sec-install" aria-selected="false" data-go="install" data-face="smile">Install</button>
     <button role="tab" id="tab-research" aria-controls="sec-research" aria-selected="false" data-go="research" data-face="brow" data-title="Case study &amp; research"><span class="long">Case study &amp; research</span><span class="short">Research</span></button>
-    <button role="tab" id="tab-help" aria-controls="sec-help" aria-selected="false" data-go="help" data-face="smile">Help</button>
     <button role="tab" id="tab-creator" aria-controls="sec-creator" aria-selected="false" data-go="creator" data-face="smile">Creator</button>
   </nav>
 </header>
@@ -382,6 +403,35 @@
       <div class="card">
         <p>Face-Off 3D is not meant to do the whole job. It is there to speed up an artist’s work. You get a ready-made canvas: a head fitted to your pictures, with its skin painted and set up to animate. Then it is yours to edit, sculpt and carry on with however you like.</p>
       </div>
+      <h2 id="questions">Questions</h2>
+      <div class="card">
+        <details><summary>Which picture works best?</summary><p>Sharp, facing the camera, with even light and nothing over the face. Avoid hoods, heavy shadows and close-up wide-angle selfies. If the person is smiling, say so in Face-Off 3D, or the smile gets built into the shape.</p></details>
+        <details><summary>Does one photo give a whole head?</summary><p>It gives a whole head, but the depth is guessed. Add a side picture or place pins, then judge the result from the side.</p></details>
+        <details><summary>Will more AI pictures make it more alike?</summary><p>Not necessarily. In our test on made-up faces, extra generated views did not clearly beat one good front picture.</p></details>
+        <details><summary>Where do my pictures go?</summary><p>The fitting runs on your own computer. If you use the optional prompt to make more views, you upload your picture to Google Gemini yourself, under Google's terms.</p></details>
+        <details><summary>Can I use anyone's face?</summary><p>Only with that person's permission.</p></details>
+        <details><summary>Does it run on a Mac or a phone?</summary><p>No. It needs Windows and Blender 5.0.</p></details>
+      </div>
+      <!-- (つ ◕_◕ )つ  THE SUGGESTION BOX. No server, no database: these links open GitHub's "Issues" board,
+           which does the remembering for free. The forms live in the .github folder. -->
+      <h2>Bugs and ideas</h2>
+      <div class="card">
+        <p>This is Face-Off 3D 1.0. Tell me what broke, or what version 2 should do better. You need a free GitHub account, and what you write is public, so leave out photos of anyone who has not agreed.</p>
+        <div class="actions">
+          <a class="btn main" href="https://github.com/Faceoff3d/faceoff3d.github.io/issues/new?template=bug.md" target="_blank" rel="noopener">Report a bug</a>
+          <a class="btn" href="https://github.com/Faceoff3d/faceoff3d.github.io/issues/new?template=idea.md" target="_blank" rel="noopener">Suggest an improvement</a>
+          <a class="btn" href="https://github.com/Faceoff3d/faceoff3d.github.io/issues" target="_blank" rel="noopener">Read and comment</a>
+        </div>
+      </div>
+      <h2>Using this site</h2>
+      <dl class="card">
+        <dt><kbd>Scroll</kbd> or swipe</dt><dd>Walk round the wheel</dd>
+        <dt><kbd>←</kbd> <kbd>→</kbd></dt><dd>Previous or next step</dd>
+        <dt><kbd>Space</kbd></dt><dd>Play or pause the walk</dd>
+        <dt><kbd>1</kbd> to <kbd>5</kbd></dt><dd>Switch tabs on this page</dd>
+        <dt><kbd>Esc</kbd></dt><dd>Back to the wheel</dd>
+        <dt>The eye</dt><dd>Click it from anywhere to go back to the wheel</dd>
+      </dl>
     </section>
 
     <section class="panel" id="sec-uses" role="tabpanel" aria-labelledby="tab-uses" hidden>
@@ -437,7 +487,7 @@
       <div class="notice" id="device" hidden></div>
       <div class="actions">
         <button class="btn main" disabled>Download (coming soon)</button>
-        <button class="btn" data-go="help">Questions</button>
+        <button class="btn" data-go="how" data-to="questions">Questions</button>
       </div>
       <h2>What you need</h2>
       <ul class="card checks">
@@ -472,39 +522,6 @@
         </li>
       </ul>
       <div class="actions"><button class="btn" data-go="how">See how it works meanwhile</button></div>
-    </section>
-
-    <section class="panel" id="sec-help" role="tabpanel" aria-labelledby="tab-help" hidden>
-      <h1>Help.</h1>
-      <h2>Questions</h2>
-      <div class="card">
-        <details><summary>Which picture works best?</summary><p>Sharp, facing the camera, with even light and nothing over the face. Avoid hoods, heavy shadows and close-up wide-angle selfies. If the person is smiling, say so in Face-Off 3D, or the smile gets built into the shape.</p></details>
-        <details><summary>Does one photo give a whole head?</summary><p>It gives a whole head, but the depth is guessed. Add a side picture or place pins, then judge the result from the side.</p></details>
-        <details><summary>Will more AI pictures make it more alike?</summary><p>Not necessarily. In our test on made-up faces, extra generated views did not clearly beat one good front picture.</p></details>
-        <details><summary>Where do my pictures go?</summary><p>The fitting runs on your own computer. If you use the optional prompt to make more views, you upload your picture to Google Gemini yourself, under Google's terms.</p></details>
-        <details><summary>Can I use anyone's face?</summary><p>Only with that person's permission.</p></details>
-        <details><summary>Does it run on a Mac or a phone?</summary><p>No. It needs Windows and Blender 5.0.</p></details>
-      </div>
-      <!-- (つ ◕_◕ )つ  THE SUGGESTION BOX. No server, no database: these links open GitHub's "Issues" board,
-           which does the remembering for free. The forms live in the .github folder. -->
-      <h2>Bugs and ideas</h2>
-      <div class="card">
-        <p>This is Face-Off 3D 1.0. Tell me what broke, or what version 2 should do better. You need a free GitHub account, and what you write is public, so leave out photos of anyone who has not agreed.</p>
-        <div class="actions">
-          <a class="btn main" href="https://github.com/Faceoff3d/faceoff3d.github.io/issues/new?template=bug.md" target="_blank" rel="noopener">Report a bug</a>
-          <a class="btn" href="https://github.com/Faceoff3d/faceoff3d.github.io/issues/new?template=idea.md" target="_blank" rel="noopener">Suggest an improvement</a>
-          <a class="btn" href="https://github.com/Faceoff3d/faceoff3d.github.io/issues" target="_blank" rel="noopener">Read and comment</a>
-        </div>
-      </div>
-      <h2>Using this site</h2>
-      <dl class="card">
-        <dt><kbd>Scroll</kbd> or swipe</dt><dd>Walk round the wheel</dd>
-        <dt><kbd>←</kbd> <kbd>→</kbd></dt><dd>Previous or next step</dd>
-        <dt><kbd>Space</kbd></dt><dd>Play or pause the walk</dd>
-        <dt><kbd>1</kbd> to <kbd>6</kbd></dt><dd>Switch tabs on this page</dd>
-        <dt><kbd>Esc</kbd></dt><dd>Back to the wheel</dd>
-        <dt>The eye</dt><dd>Click it from anywhere to go back to the wheel</dd>
-      </dl>
     </section>
 
     <section class="panel" id="sec-creator" role="tabpanel" aria-labelledby="tab-creator" hidden>
@@ -557,16 +574,19 @@
 <!-- (－_－) zzZ  THE WAITING ROOM. Three pulsing rings to keep you company while the 3D world downloads.
      It is big. It ate a lot of polygons. -->
 <div id="loading" role="status" aria-label="Loading"><span class="ripple" aria-hidden="true"><i></i><i></i><i></i></span><p id="slow" hidden>This is taking longer than usual. <button class="pill" onclick="location.reload()">Reload</button></p></div>
+<p id="sound-hint">Tap or click for sound</p>
+<!-- These two run at once, ahead of the big downloads, so the loading screen already moves at 24 and can be heard. -->
+<script src="fps.js"></script>
+<script src="sound.js"></script>
 <noscript><style>#loading{display:none}</style><p style="position:fixed;inset:40% 20px auto;text-align:center">This page needs JavaScript. Please turn it on and reload.</p></noscript>
 
 <!-- (╯°□°)╯︵ ┻━┻  THE ENGINE ROOM, and ORDER MATTERS. The first four are ingredients (world, decor,
-     eyeball, logo), then sound, then buttons (ui), then the chef (app). Serve the chef first and
+     eyeball, logo), then buttons (ui), then the chef (app). Serve the chef first and
      there is no dinner, only errors. "defer" means: finish reading the page before running these. -->
 <script defer src="assets/world.js"></script>
 <script defer src="assets/decor.js"></script>
 <script defer src="assets/eye.js"></script>
 <script defer src="assets/logo.js"></script>
-<script defer src="sound.js"></script>
 <script defer src="ui.js"></script>
 <script defer src="app.js"></script>
 </body>
