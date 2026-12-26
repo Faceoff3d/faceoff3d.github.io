@@ -135,7 +135,7 @@
   }
 
   // the small films on the Uses page: fetched only as they come near, playing only while seen
-  if ('IntersectionObserver' in window && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+  if ('IntersectionObserver' in window) {
     const watch = new IntersectionObserver(all => all.forEach(({ target: v, isIntersecting }) => {
       if (!isIntersecting) { v.pause(); return; }
       if (!v.src) v.src = v.dataset.src;
@@ -290,7 +290,6 @@
   }
   let turned = null, before = performance.now();
   function flip() {
-    if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
     turned = performance.now(); window.FaceOffSound?.cue('flip');
     canvas.classList.remove('flip'); void canvas.offsetWidth; canvas.classList.add('flip');
   }
