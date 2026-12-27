@@ -36,7 +36,7 @@ a:focus-visible,summary:focus-visible{outline:2px solid var(--red);outline-offse
 .rail a:hover{color:var(--ink)}
 .rail a.on{color:var(--ink);font-weight:600}
 .rail a.on::before{background:var(--red);border-color:var(--red)}
-@media (min-width:1280px){.rail{display:block}}
+@media (min-width:1440px){.rail{display:block}}
 
 main{max-width:1040px;margin:0 auto;padding:0 24px}
 section{padding:56px 0 8px}
@@ -236,6 +236,7 @@ html,body{overflow-wrap:break-word}
     <li><a href="#out">Getting it out</a></li>
     <li><a href="#science">Testing my own claims</a></li>
     <li><a href="#results">Results</a></li>
+    <li><a href="#web">The website</a></li>
     <li><a href="#lessons">What I learned</a></li>
     <li><a href="#next">What is still open</a></li>
   </ol>
@@ -250,8 +251,8 @@ html,body{overflow-wrap:break-word}
   <dl class="byline">
     <div><dt>By</dt><dd>Gamal Sheridan, multimedia specialist and creative technologist, Cairo</dd></div>
     <div><dt>My role</dt><dd>Product direction, testing, the final say on every face, and the face itself</dd></div>
-    <div><dt>Timeline</dt><dd>1 to 25 December 2026</dd></div>
-    <div><dt>Built with</dt><dd>Blender 5.0, Python, MediaPipe, MakeHuman heads, Unreal 5.8, Godot 4</dd></div>
+    <div><dt>Timeline</dt><dd>1 to 26 December 2026. Updated 27 December</dd></div>
+    <div><dt>Built with</dt><dd>Blender 5.0, Python, MediaPipe, MakeHuman heads, Unreal 5.8, Godot 4, WebGL 2 for the website</dd></div>
   </dl>
   <div class="hero">
     <figure>
@@ -271,7 +272,7 @@ html,body{overflow-wrap:break-word}
       <dt>What I built</dt>
       <dd>Face-Off 3D, a Blender add-on and command line that bends a ready-made head until it matches your pictures, paints it with them, gives it eyes, hair, expressions and a body, and sends it to a game engine.</dd>
       <dt>Where it got</dt>
-      <dd>It works end to end, with 300+ saved changes behind it. Likeness is the unfinished part: strongest from the front, weak in depth, and never yet checked against a real person's true head shape.</dd>
+      <dd>It works end to end, with 300+ saved changes behind it. Likeness is the unfinished part: strongest from the front, weak in depth, and never yet checked against a real person's true head shape. It now has <a href="https://faceoff3d.github.io">a website</a>. The add-on itself has no public download yet.</dd>
       <dt>Biggest lesson</dt>
       <dd>A small number on screen proves very little. A face can hit every measured point and still belong to somebody's cousin.</dd>
     </dl>
@@ -580,28 +581,90 @@ html,body{overflow-wrap:break-word}
         <tr><td>1 December, first fitting tool</td><td class="n">4 / 10</td><td>Recognisable from the front only</td></tr>
         <tr><td>4 December, my Unreal character</td><td class="n">5.4 / 10</td><td>MetaHuman work, not Face-Off 3D's own output. Median of three reviewers; front 6.0, three-quarter 6.2, profile 6.0</td></tr>
         <tr><td>25 December, a new character for the website</td><td class="n">7 / 10</td><td>Seven reference pictures, many hand rounds; scored before the last colour pass</td></tr>
+        <tr><td>26 December, a fresh automated run</td><td class="n">6 / 10</td><td>Seven pictures of one man, an AI agent driving the tool, three judges. 4 / 10 for looking natural</td></tr>
       </tbody>
     </table>
   </div>
-  <p class="note">The third row is a different person from different pictures with different reviewers. It shows what the pipeline plus patient correction can reach. It does not show that the same head climbed from 4 to 7.</p>
+  <p class="note">These rows are different runs with different pictures, people or reviewers. The third shows what the pipeline plus patient correction can reach. None of them shows one head climbing steadily from 4 to 7.</p>
+  <p>The 26 December row is the sobering one. I packaged the whole routine so that an AI agent could take a folder of pictures and run it from start to finish, aiming for 9. It reached 6. The judges named loose strips of hair, flat eyelids, a lean chin and neck, and there was no true side picture to fix the depth. The same day also turned up a plain bug: hair exports white in FBX files, while GLB comes out right. It is on the open list.</p>
   <p>On 4 December, the measured width of my head matched the photos, yet the reviewers kept saying "wide jowly jaw". Fixing the shading and the neck colour moved their scores more than moving geometry did. Your brain does not read a face with a ruler. Mine certainly does not.</p>
   <figure class="text">
     <img src="img/face.jpg" alt="Front portrait of the newest character, clean shaven with dark swept hair">
     <figcaption><b>The newest head, 25 December,</b> built for the website from seven reference pictures. My feedback on an earlier round, preserved without mercy: "That looks nothing like the actual person. The hair is amazing."</figcaption>
   </figure>
-  <figure>
-    <img src="img/site.jpg" alt="The Face-Off 3D website: a large 3D head rising from a pink reflective lake between arches">
-    <figcaption><b>Where it lives now.</b> A website prototype, not yet published, where the head rises out of a lake. Restraint was considered.</figcaption>
+</section>
+
+<section id="web" class="fresh">
+  <h2><span class="no"><span>Chapter 10</span></span>The website: giving the head somewhere to live</h2>
+  <div class="step">
+    <div><b>What I tried</b><p>A walk-through world in the browser where the tool explains itself, one step at a time.</p></div>
+    <div><b>What broke</b><p>The face, the download budget, the phone layout and, briefly, my own product name.</p></div>
+    <div><b>What fixed it</b><p>Showing each build, saying what looked wrong, and building it again.</p></div>
+  </div>
+  <p class="lead">I set out to make two short videos about building a piece of software. The videos wanted somewhere to point. Somewhere turned into a lake with statues in it.</p>
+  <p>It started on 24 December with three art directions, mocked up side by side. The one with water and a head rising out of it is closest to what got built.</p>
+  <figure class="text">
+    <img src="img/web-mock.jpg" alt="An early mock-up: a bald 3D head rising from flat water between pink arches, with floating eyeballs and the words There are two of me">
+    <figcaption><b>One of the three mock-ups, 24 December.</b> Floating eyeballs included at no extra charge.</figcaption>
   </figure>
+  <h3>What it is made of</h3>
+  <p>The world is built in Blender by script, then drawn in the browser by a small WebGL 2 renderer written for this site, with no 3D library. The sounds are made on the spot, so there are no sound files. The walk and the dive are Mixamo motion put onto my character, and the wave was posed by hand. The trees, rock and props are free assets from Poly Haven, and the falcon statue and sarcophagus are public-domain scans from The Met.</p>
+  <div class="tablewrap">
+    <table>
+      <thead><tr><th>What the visitor meets</th><th>Why it is there</th></tr></thead>
+      <tbody>
+        <tr><td>Opening on still water, the name forming, an eye popping into it</td><td>The product is about looking at a face and having it look back</td></tr>
+        <tr><td>A wheel of eight stations, one for each step</td><td>The whole process in order, ending where it began</td></tr>
+        <tr><td>A dive into the water, then ordinary pages</td><td>Spectacle first, then text you can actually read</td></tr>
+        <tr><td>Uses, Install, this case study, the paper, the creator</td><td>Who it helps, what it needs, what broke and who made it</td></tr>
+        <tr><td>"Preview. Not released yet"</td><td>Because it is not</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <h3>The part where the face moved in</h3>
+  <p>The world was ready before its resident. On 25 December the finished character went in: head, hair, shirt, body and skeleton. The first build looked handsome and only a little like me.</p>
+  <div class="row r2">
+    <figure>
+      <img src="img/site.jpg" alt="An earlier build of the website: the 3D head with narrow eyes rising from the pink lake, with a sound button beside the menu">
+      <figcaption><b>An earlier build.</b> Narrow eyes, a sound button and six arguments I had not had yet.</figcaption>
+    </figure>
+    <figure>
+      <img src="img/web-home.jpg" alt="The live website: the 3D head with open eyes rising from the lake between arches and statues, with two buttons reading Watch how it works and Enter the site">
+      <figcaption><b>Live, as photographed on 27 December.</b> Restraint was considered.</figcaption>
+    </figure>
+  </div>
+  <p>The new resident was heavy. The world file grew to roughly 23 MB against a target of under 10, and I kept the face and missed the target.</p>
+  <h3>Checking it</h3>
+  <p>I had it reviewed against Nielsen's ten usability heuristics. That was one AI reviewer reading the site, which is a long way from watching real people use it. It still caught things I had walked past: no sign of which section you were in, a silent loading screen, a browser Back button that threw you off the site, and visitors on a Mac finding out late that the tool needs Windows.</p>
+  <p>Browser tests ran in headless Edge and Firefox at seven screen sizes, down to 320 pixels wide, before the final character went in. Safari was not tested.</p>
+  <div class="row r2 phones">
+    <figure>
+      <img src="img/web-phone.jpg" alt="The website on a narrow phone screen: the logo, five short tab names, the head in the lake and two buttons">
+      <figcaption><b>The phone view.</b> Phones now draw at 480p to 720p, adapting to the device, with bigger words.</figcaption>
+    </figure>
+    <figure>
+      <img src="img/web-uses.jpg" alt="The Uses page: the heading What will you make, above a card for character artists showing a head half as wireframe and half painted">
+      <figcaption><b>The Uses page.</b> Seven possible uses, each with a small film. Possibilities, not proof that anyone has asked.</figcaption>
+    </figure>
+  </div>
+  <h3>Putting it online</h3>
+  <p>The site is plain files on GitHub Pages: no accounts, no cookies, no analytics, although the host may log visitors' addresses. A small script gathers what goes online and stops if a text file mentions a folder on my computer or an email address. It went live on 26 December, and spent its first hours of life under the name FaceFF 3D before becoming Face-Off 3D.</p>
+  <p>Then the same day went on polishing it. The animation now runs at 24 frames a second, like film, and the opening ripples in without things popping into place.</p>
+  <div class="da">
+    <h4>Devil's advocate: "Your opening plays even for people who asked their device for less motion."</h4>
+    <p>It does. An earlier build honoured that setting and skipped straight past. I changed it so everyone sees the introduction, because the introduction is the site. The Esc key or picking a tab gets you out of it, but nothing on screen tells you about Esc, and a phone has no Esc. That is a real accessibility cost, and people ask for less motion for good reasons. It is on the open list.</p>
+  </div>
+  <p class="note">The website's words follow the same rules as this document: no claim to be first or to beat anyone, and no promise of likeness that the tests do not support. It says plainly that the tool is a head start for an artist, not the finished job.</p>
 </section>
 
 <section id="lessons" class="fresh">
-  <h2><span class="no"><span>Chapter 10</span></span>What I learned</h2>
+  <h2><span class="no"><span>Chapter 11</span></span>What I learned</h2>
   <h3>What went well</h3>
   <ul>
     <li><b>Fresh reviewers beat proud builders.</b> A judge who has not seen the work in progress has no sunk cost to protect.</li>
     <li><b>Check pictures for everything.</b> Most of the bugs worth having were visible in one image and invisible in the numbers.</li>
     <li><b>Writing down the failures.</b> This document was possible because the project log records what broke, with figures.</li>
+    <li><b>Showing instead of describing.</b> The website moved fastest when each build was on screen and I could point at what was wrong.</li>
   </ul>
   <h3>What went wrong</h3>
   <ul>
@@ -625,7 +688,7 @@ html,body{overflow-wrap:break-word}
 </section>
 
 <section id="next">
-  <h2><span class="no"><span>Chapter 11</span></span>What is still open</h2>
+  <h2><span class="no"><span>Chapter 12</span></span>What is still open</h2>
   <p>I would rather tell you than pretend.</p>
   <div class="tablewrap">
     <table>
@@ -636,7 +699,10 @@ html,body{overflow-wrap:break-word}
         <tr><td>Webcam and video animation on a real face</td><td>Only tried on rendered heads and a video file</td></tr>
         <tr><td>Real-mouse testing of the whole panel</td><td>Much of it has only been driven by script</td></tr>
         <tr><td>Asking a generator for missing angles, end to end</td><td>The prompt writer exists; that round trip has not been run</td></tr>
-        <tr><td>Release: package size (289 MB developer build), name, legal details</td><td>Nothing is publicly released yet</td></tr>
+        <tr><td>Releasing the add-on: package size (289 MB developer build), legal details</td><td>The website is public; the download is not</td></tr>
+        <tr><td>White hair in FBX exports</td><td>GLB is right, FBX is not</td></tr>
+        <tr><td>The website on Safari, and with real visitors</td><td>Safari untested; no usability study has been run</td></tr>
+        <tr><td>A visible way to skip the opening motion</td><td>The site no longer follows a device's "reduce motion" setting</td></tr>
       </tbody>
     </table>
   </div>
@@ -656,7 +722,9 @@ html,body{overflow-wrap:break-word}
           <tr><td>15 December</td><td>Near-front fit fixed</td></tr>
           <tr><td>20 to 21 December</td><td>Learned head model trial; day-one head comparison</td></tr>
           <tr><td>23 to 24 December</td><td>Side views, bodies and export finished; broader starting face added (the default skull measured 146 mm against a surveyed average of 153 mm for men)</td></tr>
-          <tr><td>25 December</td><td>New website character and website prototype</td></tr>
+          <tr><td>24 December</td><td>Website art directions, then the first build of the world</td></tr>
+          <tr><td>25 December</td><td>New character goes into the website; sound, walk, dive, Uses and Creator pages</td></tr>
+          <tr><td>26 December</td><td>Website live at faceoff3d.github.io; renamed Face-Off 3D; phone pass; automated end-to-end run scores 6 out of 10</td></tr>
         </tbody>
       </table>
     </div>
@@ -665,7 +733,7 @@ html,body{overflow-wrap:break-word}
 
 <p style="text-align:center">Written and built by <strong>Gamal Sheridan</strong>.</p>
 <footer>
-  <p><b>Sources.</b> The figures come from the project's own history, review reports, experiment data and build logs, and from the first prototype's handover notes. Pictures are real output of the tool and of the Unreal work; where a bug was re-created to show it, the caption says so.</p>
+  <p><b>Sources.</b> The figures come from the project's own history, review reports, experiment data and build logs, from the first prototype's handover notes, and from the website's notes and change history. Pictures are real output of the tool and of the Unreal work; where a bug was re-created to show it, the caption says so.</p>
   <p><b>Pictures of people.</b> The real photos are of the author. The multi-angle reference views of the author are AI-made; the hoodie and smiling photos are real. Several screenshots use a default test head, and the website character is the author too.</p>
   <p><b>Credits.</b> Starting heads from MakeHuman (CC0). Face tracking by MediaPipe (Apache 2.0). Benchmark and some reused open-source Python: KeenTools FaceBuilder (GPL v3). Photo metadata by ExifRead (BSD). Hair styles by the MakeHuman project, Elvaerwyn, Mindfront, WojackOWL, culturalibre, punkduck, MargaretToigo, Cortu, grinsegold, sonntag78, RehmanPolanski, littleright, faydaen and WDG (CC0 and CC-BY). MetaHuman is Epic Games' system.</p>
   <p>Face-Off 3D is free to use. The program is open source under GPL-3.0-or-later. Original website design, text and artwork © 2026 Gamal Sheridan.</p>
