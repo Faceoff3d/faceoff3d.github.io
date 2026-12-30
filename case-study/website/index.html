@@ -1,0 +1,520 @@
+<!DOCTYPE html>
+<!--  (◕ᴥ◕)  A case study by Gamal Sheridan. Plain HTML: what you read is what there is. -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="author" content="Gamal Sheridan">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#e7d0da">
+<meta name="description" content="How the Face-Off 3D website was designed: three art directions, a walk-through world, and what still needs fixing.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='15' fill='%23f3eef0'/%3E%3Ccircle cx='16' cy='16' r='8' fill='%234f8f8a'/%3E%3Ccircle cx='16' cy='16' r='3.6' fill='%23120c14'/%3E%3Ccircle cx='13' cy='13' r='1.6' fill='%23fff'/%3E%3C/svg%3E">
+<title>The Face-Off 3D website: a UI and UX case study</title>
+<style>
+:root{
+  --paper:#fbf8fb; --card:#ffffff; --tint:#f3edf5;
+  --ink:#2c1f38; --soft:#645773; --line:#e3d9e8;
+  --red:#c7342b; --plum:#5b4b8a; --amber:#d9a100; --teal:#1d7474;
+  --display:"Sitka Display","Sitka Heading","Iowan Old Style","Palatino Linotype",Georgia,serif;
+  --body:"Segoe UI Variable Text","Segoe UI",system-ui,-apple-system,sans-serif;
+  --mono:"Cascadia Mono",Consolas,ui-monospace,monospace;
+  --text-w:700px;
+  color-scheme:light;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--paper);color:var(--ink);font:17px/1.66 var(--body);overflow-x:hidden}
+img{display:block;max-width:100%;height:auto}
+a{color:var(--plum);text-underline-offset:3px}
+a:focus-visible,summary:focus-visible{outline:2px solid var(--red);outline-offset:3px}
+
+/* reading progress and chapter rail */
+.progress{position:fixed;left:0;top:0;height:3px;width:0;background:var(--red);z-index:20}
+.rail{position:fixed;top:50%;transform:translateY(-50%);left:22px;width:190px;display:none;font-size:13px;line-height:1.3}
+.rail ol{list-style:none;margin:0;padding:0;border-left:1px solid var(--line)}
+.rail a{display:block;padding:6px 0 6px 16px;color:var(--soft);text-decoration:none;position:relative}
+.rail a::before{content:"";position:absolute;left:-4.5px;top:50%;width:8px;height:8px;margin-top:-4px;border-radius:50%;background:var(--paper);border:1px solid var(--soft)}
+.rail a:hover{color:var(--ink)}
+.rail a.on{color:var(--ink);font-weight:600}
+.rail a.on::before{background:var(--red);border-color:var(--red)}
+@media (min-width:1440px){.rail{display:block}}
+
+main{max-width:1040px;margin:0 auto;padding:0 24px}
+section{padding:56px 0 8px}
+.col, section>p, section>h3, section>h4, section>ul, section>ol, section>.da, section>.note, section>.pull, section>.step, section>.lesson, section>.tablewrap, section>details{max-width:var(--text-w);margin-left:auto;margin-right:auto}
+
+/* cover */
+header.cover{padding:64px 0 8px}
+.kicker{font:600 14px/1.4 var(--body);color:var(--red);margin:0 0 12px}
+h1{font:400 clamp(64px,12vw,148px)/.92 var(--display);margin:0;letter-spacing:-.02em}
+h1 .dot{color:var(--red)}
+.sub{font:italic 400 clamp(22px,3.2vw,34px)/1.3 var(--display);color:var(--soft);margin:18px 0 0;max-width:30ch}
+.byline{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:0;margin:36px 0 0;border-top:1px solid var(--ink);border-bottom:1px solid var(--line)}
+.byline div{padding:14px 18px 16px 0}
+.byline dt{font-size:13px;color:var(--soft)}
+.byline dd{margin:2px 0 0;font-size:15px;line-height:1.45}
+@media (max-width:760px){.byline{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+/* headings */
+h2{font:400 clamp(32px,4.6vw,50px)/1.1 var(--display);margin:0 auto 20px;max-width:var(--text-w);letter-spacing:-.01em;text-wrap:balance}
+h2 .no{display:flex;align-items:center;font:600 13px/1 var(--body);color:var(--soft);margin:0 0 16px;letter-spacing:0}
+h2 .no::before{content:"";order:0;width:11px;height:11px;border-radius:50%;background:var(--red);flex:none}
+h2 .no::after{content:"";order:1;height:2px;width:48px;background:var(--amber);flex:none}
+h2 .no span{order:2;margin-left:10px}
+h3{font:600 26px/1.25 var(--display);margin-top:48px;margin-bottom:10px;text-wrap:balance}
+h4{font-size:17px;margin-top:28px;margin-bottom:4px}
+p{margin:0 auto 18px}
+section>ul,section>ol{margin-bottom:22px;padding-left:22px}
+li{margin-bottom:8px}
+.lead{font:400 22px/1.55 var(--display)}
+
+/* short version */
+.short{background:var(--ink);color:#f6f0f8;border-radius:18px;padding:34px 36px;margin:40px auto 0}
+.short h2{color:#fff;font-size:32px;margin:0 0 6px;max-width:none}
+.short>p{color:#cdbfd8;margin:0 0 20px}
+.short dl{margin:0;display:grid;grid-template-columns:160px 1fr;gap:14px 24px}
+.short dt{font:600 18px/1.4 var(--display);color:#ffb3a9}
+.short dd{margin:0}
+@media (max-width:640px){.short{padding:26px 22px}.short dl{grid-template-columns:1fr;gap:4px}.short dd{margin-bottom:14px}}
+
+/* figures */
+figure{margin:30px auto 34px}
+figure img{width:100%;border-radius:12px;background:var(--tint)}
+figcaption{font-size:14px;line-height:1.5;color:var(--soft);margin-top:10px;max-width:var(--text-w)}
+figcaption b{color:var(--ink);font-weight:600}
+.text{max-width:var(--text-w)}
+.hero figure{margin-top:36px}
+.row{display:grid;gap:18px;margin:30px auto 34px;align-items:start}
+.row figure{margin:0}
+.r2{grid-template-columns:repeat(2,minmax(0,1fr))}
+.r3{grid-template-columns:repeat(3,minmax(0,1fr))}
+@media (max-width:700px){.r3{grid-template-columns:repeat(2,minmax(0,1fr))}.r2{grid-template-columns:1fr}}
+@media (max-width:480px){.r3{grid-template-columns:1fr}}
+/* on a phone, keep the tall screenshots from filling the whole screen each */
+@media screen and (max-width:480px){.row.phones{grid-template-columns:minmax(0,250px);justify-content:center}}
+
+.gallery{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px;margin:24px auto 10px}
+.gallery figure{margin:0}
+.gallery img{aspect-ratio:1;object-fit:cover;border-radius:8px}
+.gallery figcaption{font-size:12.5px;margin-top:6px}
+@media (max-width:760px){.gallery{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media (max-width:480px){.gallery{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+/* devil's advocate */
+.da{margin-top:30px;margin-bottom:34px;border:1px dashed var(--plum);border-radius:14px;padding:20px 24px 6px;background:var(--card)}
+.da h4{margin:0 0 8px;font:italic 600 19px/1.3 var(--display);color:var(--plum)}
+.da p{margin:0 0 14px}
+
+/* chapter snapshot: tried / broke / fixed */
+.step{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));margin-top:6px;margin-bottom:26px;border-top:2px solid var(--ink);background:var(--card)}
+.step div{padding:14px 16px 6px;border-bottom:1px solid var(--line)}
+.step div+div{border-left:1px solid var(--line)}
+.step b{display:block;font:600 16px/1.3 var(--display);margin-bottom:6px}
+.step div:nth-child(2) b{color:var(--red)}
+.step div:nth-child(3) b{color:var(--teal)}
+.step p{font-size:15px;line-height:1.5;margin:0 0 8px}
+@media (max-width:640px){.step{grid-template-columns:1fr}.step div+div{border-left:0}}
+
+.pull{font:italic 400 clamp(24px,3.4vw,32px)/1.35 var(--display);margin-top:36px;margin-bottom:36px;padding-left:22px;border-left:4px solid var(--red)}
+.pull cite{display:block;font:normal 14px/1.5 var(--body);color:var(--soft);margin-top:10px}
+.note{font-size:14.5px;line-height:1.55;color:var(--soft);background:var(--tint);border-radius:10px;padding:14px 18px;margin-bottom:24px}
+
+/* tables */
+.tablewrap{overflow-x:auto;margin-top:22px;margin-bottom:26px}
+table{border-collapse:collapse;width:100%;font-size:15px;line-height:1.45}
+th,td{text-align:left;padding:10px 12px 10px 0;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-weight:600;border-bottom:1px solid var(--ink)}
+td.n,th.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap;padding-left:8px}
+@media screen and (max-width:480px){table{font-size:12.5px}th,td{padding-right:6px}td.n,th.n{padding-left:2px}}
+
+/* numbers */
+.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:0;margin:28px auto;border-top:1px solid var(--line)}
+.stats div{padding:18px 16px 16px 0;border-bottom:1px solid var(--line)}
+.stats b{display:block;font:400 42px/1 var(--display);font-variant-numeric:lining-nums}
+.stats span{display:block;font-size:13.5px;color:var(--soft);margin-top:8px;line-height:1.4}
+@media (max-width:640px){.stats{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+.swap{display:flex;align-items:baseline;gap:18px;flex-wrap:wrap;justify-content:center;margin:30px auto;font-family:var(--display)}
+.swap .was{font-size:46px;color:var(--soft);text-decoration:line-through;text-decoration-color:var(--red)}
+.swap .now{font-size:76px;line-height:1}
+.swap small{font:14px var(--body);color:var(--soft);width:100%;text-align:center}
+
+/* charts */
+.chart{max-width:var(--text-w);margin:30px auto 34px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:22px 24px}
+.chart h4{margin:0 0 2px;font:600 20px/1.3 var(--display)}
+.chart>p{font-size:14px;color:var(--soft);margin:0 0 16px}
+.bar{display:grid;grid-template-columns:220px 1fr;gap:14px;align-items:center;margin:9px 0;font-size:14px;line-height:1.35}
+.bar .track{display:flex;align-items:center;gap:8px}
+.bar .fill{height:18px;background:var(--plum);border-radius:0 4px 4px 0;width:var(--w)}
+.bar.bad .fill{background:var(--red)}
+.bar.base .fill{background:#a89bb4}
+.bar em{font-style:normal;font-variant-numeric:tabular-nums;white-space:nowrap}
+@media (max-width:620px){.bar{grid-template-columns:1fr;gap:3px}}
+.cols{display:flex;align-items:flex-end;gap:6px;height:170px;border-bottom:1px solid var(--soft);margin-top:30px}
+.cols div{flex:1;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;height:100%}
+.cols i{display:block;width:100%;max-width:46px;background:var(--plum);border-radius:4px 4px 0 0;height:var(--h)}
+.cols .peak i{background:var(--red)}
+.cols b{font-weight:500;font-size:13px;margin-bottom:3px}
+.days{display:flex;gap:6px;font-size:12px;color:var(--soft);margin-top:6px}
+.days span{flex:1;text-align:center}
+
+/* pipeline */
+.pipe{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:22px;margin:30px auto;counter-reset:p;max-width:960px}
+.pipe div{position:relative;background:var(--card);border:1px solid var(--line);border-top:3px solid var(--teal);border-radius:4px 4px 10px 10px;padding:14px 13px;font-size:14px;line-height:1.45}
+.pipe div+div::before{content:"";position:absolute;left:-16px;top:26px;width:8px;height:8px;border-top:2px solid var(--teal);border-right:2px solid var(--teal);transform:rotate(45deg)}
+.pipe b{display:block;font:600 17px/1.3 var(--display);margin-bottom:6px}
+@media (max-width:820px){.pipe{grid-template-columns:1fr;gap:10px}.pipe div+div::before{display:none}}
+
+.verdict{max-width:var(--text-w);margin:26px auto;background:var(--ink);color:#f6f0f8;border-radius:12px;padding:22px 26px;font-family:var(--mono);font-size:14.5px;line-height:1.9}
+.verdict strong{display:block;font:600 24px/1.3 var(--display);color:#ffb3a9;margin-bottom:8px}
+.verdict .g{display:grid;grid-template-columns:110px 60px;gap:0 10px}
+.verdict q{display:block;margin-top:10px;color:#cdbfd8}
+
+details{margin-top:18px;margin-bottom:24px}
+summary{cursor:pointer;font-weight:600}
+details>*:not(summary){margin-top:12px}
+
+footer{border-top:1px solid var(--ink);margin-top:64px;padding:28px 0 72px;font-size:14px;line-height:1.6;color:var(--soft)}
+footer p{max-width:var(--text-w)}
+
+@media print{
+  @page{size:A4;margin:14mm 13mm 16mm}
+  body{background:#fff;font-size:10.5pt;line-height:1.55;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  .rail,.progress{display:none}
+  main{padding:0;max-width:none}
+  header.cover{padding-top:0}
+  h1{font-size:72pt}
+  .byline{grid-template-columns:repeat(4,minmax(0,1fr))}
+  section{padding:24px 0 0}
+  section.fresh{break-before:page}
+  h2{font-size:25pt}
+  h3{font-size:16pt;margin-top:24px}
+  h2,h3,h4{break-after:avoid}
+  h2{break-inside:avoid}
+  figure,.row,.da,.step,.chart,.verdict,.short,.pull,.stats,.pipe,table,tr,.gallery,.gallery figure,.swap{break-inside:avoid}
+  th,td{padding-top:5px;padding-bottom:5px}
+  #results figure img{max-height:104mm;width:auto;margin:0 auto}
+  details table{break-inside:auto}
+  details>summary{break-after:avoid}
+  figure{margin:16px auto 20px}
+  .row{margin:16px auto 20px}
+  .row.phones{max-width:600px}
+  .hero img{max-height:92mm;width:auto;margin:0 auto}
+  .r2{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .r3{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .step{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .short dl{grid-template-columns:140px 1fr;gap:10px 20px}
+  .short dd{margin:0}
+  .pipe{grid-template-columns:repeat(5,minmax(0,1fr));gap:14px}
+  .pipe div{font-size:8.8pt;padding:9px}
+  .pipe div+div::before{left:-11px}
+  .gallery{grid-template-columns:repeat(5,minmax(0,1fr))}
+  .stats{grid-template-columns:repeat(4,minmax(0,1fr))}
+  .bar{grid-template-columns:190px 1fr;gap:10px}
+  details>summary{list-style:none}
+}
+
+/* web pages inside the Face-Off 3D site */
+html,body{overflow-wrap:break-word}
+.back{padding:18px 0 0;font-size:14.5px}
+.back a{display:inline-block;padding:9px 16px;border:1px solid var(--line);border-radius:999px;background:var(--card);color:var(--ink);text-decoration:none}
+@media (max-width:480px){main{padding:0 14px}}
+@media screen and (max-width:360px){.swap .now{font-size:58px}.swap .was{font-size:36px}.short{padding:22px 16px}.da,.chart{padding-left:14px;padding-right:14px}}
+@media print{.back,footer a{display:none}}
+
+.swatches{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin:26px auto 30px;max-width:var(--text-w)}
+.swatches div{border:1px solid var(--line);border-radius:12px;overflow:hidden;background:var(--card);font-size:13.5px;line-height:1.4}
+.swatches i{display:block;height:74px}
+.swatches span{display:block;padding:9px 11px}
+@media (max-width:560px){.swatches{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.portrait-fig{max-width:620px}
+kbd{font:600 13px var(--mono);border:1px solid var(--line);border-bottom-width:2px;border-radius:5px;padding:1px 6px;background:var(--card)}
+</style>
+</head>
+<body>
+<div class="progress" aria-hidden="true"></div>
+<nav class="rail" aria-label="Chapters">
+  <ol>
+    <li><a href="#short">The short version</a></li>
+    <li><a href="#brief">The brief</a></li>
+    <li><a href="#people">Who it is for</a></li>
+    <li><a href="#directions">Three directions</a></li>
+    <li><a href="#journey">The journey</a></li>
+    <li><a href="#screens">The screens</a></li>
+    <li><a href="#controls">Controls</a></li>
+    <li><a href="#look">Look and type</a></li>
+    <li><a href="#check">The heuristic check</a></li>
+    <li><a href="#access">Phones and access</a></li>
+    <li><a href="#face">The face inside</a></li>
+    <li><a href="#next">What I would fix</a></li>
+  </ol>
+</nav>
+
+<main>
+<nav class="back"><a href="../index.html">&larr; Back to the Face-Off case study</a></nav>
+<header class="cover">
+  <p class="kicker">A UI and UX case study</p>
+  <h1>The website</h1>
+  <p class="sub">How a page meant to explain a Blender add-on turned into a flooded garden with my head in it.</p>
+  <dl class="byline">
+    <div><dt>By</dt><dd>Gamal Sheridan, multimedia specialist and creative technologist, Cairo</dd></div>
+    <div><dt>My role</dt><dd>Direction, review and the face. The code was written with AI tools</dd></div>
+    <div><dt>Timeline</dt><dd>First mock-ups 24 December 2026, live 26 December</dd></div>
+    <div><dt>Built with</dt><dd>Blender, WebGL 2, plain HTML, CSS and JavaScript, Mixamo, Poly Haven, The Met's open scans</dd></div>
+  </dl>
+  <div class="hero">
+    <figure>
+      <img src="img/home.jpg" alt="The home screen: a large 3D head rising from a pink lake between arches and statues, with the line One picture. Someone looks back and two buttons" loading="lazy">
+      <figcaption><b>The home screen.</b> A short line, two buttons and a very large face.</figcaption>
+    </figure>
+  </div>
+</header>
+
+<section id="short">
+  <div class="short text">
+    <h2>The short version</h2>
+    <dl>
+      <dt>The problem</dt>
+      <dd>Face-Off 3D fits a 3D head to pictures of a person. That is hard to picture from a paragraph, and the add-on has no public download yet, so nobody could try it.</dd>
+      <dt>What I made</dt>
+      <dd>A site that shows the process as a place you can walk round, followed by ordinary pages for reading.</dd>
+      <dt>How it was judged</dt>
+      <dd>By me looking at each build, by one AI review against Nielsen's ten heuristics, and by automated browser runs.</dd>
+      <dt>What is missing</dt>
+      <dd>Testing with real visitors. None has happened.</dd>
+    </dl>
+  </div>
+</section>
+
+<section id="brief" class="fresh">
+  <h2><span class="no"><span>Part 1</span></span>The brief</h2>
+  <p class="lead">I was making two short videos about building the tool, and they needed somewhere to send people.</p>
+  <div class="tablewrap">
+    <table>
+      <thead><tr><th>Constraint</th><th>What it meant for the design</th></tr></thead>
+      <tbody>
+        <tr><td>The add-on is not released</td><td>A "Preview. Not released yet" label, and a download button that is visibly off</td></tr>
+        <tr><td>Likeness is not proven</td><td>No "first", no "best", no promise that the head will look like you</td></tr>
+        <tr><td>No server</td><td>Plain files on GitHub Pages, with no accounts, cookies or analytics</td></tr>
+        <tr><td>People will open it on phones</td><td>Every screen has to work at phone width with a finger</td></tr>
+        <tr><td>It is about faces</td><td>A face has to be on screen from the first moment</td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+<section id="people" class="fresh">
+  <h2><span class="no"><span>Part 2</span></span>Who it is for</h2>
+  <p>I did no interviews and no survey. The audiences below are my own assumptions, written down so that somebody can disagree with them.</p>
+  <div class="tablewrap">
+    <table>
+      <thead><tr><th>Visitor</th><th>What they want to know</th><th>Where the site answers</th></tr></thead>
+      <tbody>
+        <tr><td>Someone who came from a video</td><td>What is this, in ten seconds?</td><td>Home screen and the walk round the wheel</td></tr>
+        <tr><td>A character artist</td><td>Does it save me work, and can I edit the result?</td><td>How it works, Uses</td></tr>
+        <tr><td>Someone ready to try it</td><td>Will it run on my computer?</td><td>Install</td></tr>
+        <tr><td>A sceptic, or an employer</td><td>What broke, and is any of this tested?</td><td>Case study and research</td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+<section id="directions" class="fresh">
+  <h2><span class="no"><span>Part 3</span></span>Three directions</h2>
+  <p class="lead">On 24 December there were three rough mock-ups of the first screen, each with a live turning head.</p>
+  <div class="row r3">
+    <figure>
+      <img src="img/dir-a.jpg" alt="Mock-up A, The Agency: a paper-coloured page in large serif type with a model comp card" loading="lazy">
+      <figcaption><b>A. The Agency.</b> A model agency signs a face built at home. Paper, comp cards, failed builds as rejected polaroids.</figcaption>
+    </figure>
+    <figure>
+      <img src="img/dir-b.jpg" alt="Mock-up B, The Dream: a bald head rising from flat water between pink arches, with floating eyeballs" loading="lazy">
+      <figcaption><b>B. The Dream.</b> A dream about having a double. Pastel sky, water, doorways, loose eyeballs.</figcaption>
+    </figure>
+    <figure>
+      <img src="img/dir-c.jpg" alt="Mock-up C, The Scan: a dark laboratory screen with a head split between skin and wire mesh" loading="lazy">
+      <figcaption><b>C. The Scan.</b> A night lab. A scan line with skin on one side and mesh on the other.</figcaption>
+    </figure>
+  </div>
+  <p>The built site is closest to B. The water and the rising head stayed. The doorways became a ring of arches, one for each step of the process.</p>
+</section>
+<section id="journey" class="fresh">
+  <h2><span class="no"><span>Part 4</span></span>The journey through the site</h2>
+  <p>The site is meant to be watched first and read second.</p>
+  <div class="pipe">
+    <div><b>Opening</b>Still water. The name forms and an eye drops into it.</div>
+    <div><b>Home</b>The head in the lake, one line and two choices.</div>
+    <div><b>The wheel</b>Eight stations, from one picture to a moving person.</div>
+    <div><b>The dive</b>A character runs and dives, and the ripple becomes the page.</div>
+    <div><b>Pages</b>Five tabs for reading.</div>
+  </div>
+  <div class="tablewrap">
+    <table>
+      <thead><tr><th>Station</th><th>Words on screen</th></tr></thead>
+      <tbody>
+        <tr><td>1. One picture</td><td>Start with a picture of one face.</td></tr>
+        <tr><td>2. One prompt</td><td>Paste our prompt into Gemini to ask for the other angles.</td></tr>
+        <tr><td>3. Seven views</td><td>Front, chin up, turned left and right, and the back.</td></tr>
+        <tr><td>4. The head fits</td><td>A ready-made head bends until it matches the pictures. Nudge it with pins.</td></tr>
+        <tr><td>5. The face wakes</td><td>Skin from your pictures, hair, eyes that look, 52 expression shapes.</td></tr>
+        <tr><td>6. Body and bones</td><td>A dressed body with a game skeleton under the same head.</td></tr>
+        <tr><td>7. Motion</td><td>Export to Godot or Unreal and give it something to do.</td></tr>
+        <tr><td>8. Alive</td><td>From a picture to someone who can look back at you.</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p>Station 8 closes into station 1: the camera goes in to the face and it fades into the photograph, so the ring has no end.</p>
+</section>
+<section id="screens" class="fresh">
+  <h2><span class="no"><span>Part 5</span></span>The screens</h2>
+  <h3>The wheel</h3>
+  <figure>
+      <img src="img/wheel.jpg" alt="The whole wheel seen from above: eight stations around a ring of water with a head at the centre" loading="lazy">
+      <figcaption><b>Whole wheel.</b> The full process in one look, for people who want the map before the walk.</figcaption>
+    </figure>
+  <h3>The pages</h3>
+  <p>The pages turn from pale sky to deep plum. The world is for looking at, and long text on top of it was never going to be readable.</p>
+  <div class="row r2">
+    <figure>
+      <img src="img/how.jpg" alt="The How it works page: the heading A face from pictures, four buttons and the first of eight step cards" loading="lazy">
+      <figcaption><b>How it works.</b> A summary, four shortcuts and one card per step. Each card opens its place on the wheel.</figcaption>
+    </figure>
+    <figure>
+      <img src="img/install.jpg" alt="The Install page: a disabled download button and a checklist of what the computer needs" loading="lazy">
+      <figcaption><b>Install.</b> The requirements come before the instructions, and the download button says coming soon.</figcaption>
+    </figure>
+  </div>
+  <div class="row r2">
+    <figure>
+      <img src="img/research.jpg" alt="The Case study and research page with two cards" loading="lazy">
+      <figcaption><b>Case study and research.</b> Two cards, one for the story and one for the paper.</figcaption>
+    </figure>
+    <figure>
+      <img src="img/creator.jpg" alt="The Creator page with a round portrait of Gamal Sheridan and a short story" loading="lazy">
+      <figcaption><b>Creator.</b> Who made it and why, told in the third person with more drama than strictly required.</figcaption>
+    </figure>
+  </div>
+  <figure class="text">
+      <img src="../img/web-uses.jpg" alt="The Uses page: the heading What will you make, above a card for character artists" loading="lazy">
+      <figcaption><b>Uses.</b> Seven possible uses, each with a small film. They are possibilities; nobody has asked for them yet.</figcaption>
+    </figure>
+</section>
+<section id="controls" class="fresh">
+  <h2><span class="no"><span>Part 6</span></span>Controls</h2>
+  <p>Spectacle is only friendly if you can get out of it, so most ways in have a way back.</p>
+  <div class="tablewrap">
+    <table>
+      <thead><tr><th>Action</th><th>What happens</th></tr></thead>
+      <tbody>
+        <tr><td>"Watch how it works", or a click on the home screen</td><td>The walk round the wheel starts</td></tr>
+        <tr><td>Mouse wheel or finger drag during the walk</td><td>You move along the wheel yourself</td></tr>
+        <tr><td><kbd>&larr;</kbd> <kbd>&rarr;</kbd> and <kbd>Space</kbd></td><td>Previous step, next step, pause</td></tr>
+        <tr><td>"Enter the site"</td><td>The dive, then the pages</td></tr>
+        <tr><td>The eye in the logo</td><td>It follows your pointer. Click it and it flips, and a ripple takes you back to the wheel</td></tr>
+        <tr><td>Tabs</td><td>Each has its own address, so the browser's Back button works and a link can open one directly</td></tr>
+        <tr><td><kbd>1</kbd> to <kbd>5</kbd> on the pages</td><td>Jump to a tab</td></tr>
+        <tr><td><kbd>Esc</kbd></td><td>Skips the opening or the dive; on a page it goes home</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <h3>What got removed</h3>
+  <p>An earlier build opened on a choice between sound and silence, then carried a sound button, a skip button and a ring around the pointer. All of them went. The site now starts by itself and never asks about sound.</p>
+</section>
+<section id="look" class="fresh">
+  <h2><span class="no"><span>Part 7</span></span>Look and type</h2>
+  <div class="swatches">
+    <div><i style="background:#e7d0da"></i><span><b>Haze</b><br>#e7d0da<br>loading screen</span></div>
+    <div><i style="background:#2c1f38"></i><span><b>Ink</b><br>#2c1f38<br>text and depth</span></div>
+    <div><i style="background:#fbf3ee"></i><span><b>Paper</b><br>#fbf3ee<br>light surfaces</span></div>
+    <div><i style="background:#c7342b"></i><span><b>Red</b><br>#c7342b<br>the logo's dot and accents</span></div>
+  </div>
+  <p>The logo and headline use an old-style serif (Iowan or Palatino, whichever the computer has). Everything you operate uses the system's own sans, so buttons look like buttons on each device. The tabs sit in one rounded glass bar with a marker that slides between them.</p>
+  <p>The world is built in Blender by script and drawn by a small WebGL 2 renderer written for this site. Grain, mist and a 24 frames a second cadence make it feel closer to film than to a product tour. The sounds are generated in the browser, so there are no sound files.</p>
+</section>
+<section id="check" class="fresh">
+  <h2><span class="no"><span>Part 8</span></span>The heuristic check</h2>
+  <p>On 24 December the pages were checked against Nielsen's ten usability heuristics. This was one AI reviewer reading the site. It is a useful checklist and a poor substitute for watching a person.</p>
+  <div class="tablewrap">
+    <table>
+      <thead><tr><th>Heuristic</th><th>What was wrong</th><th>What changed</th></tr></thead>
+      <tbody>
+        <tr><td>Visibility of status</td><td>No sign of which section you were in; silent loading</td><td>Open tab highlighted and named in the browser tab; moving loading ripple; Reload button if it is slow</td></tr>
+        <tr><td>The visitor's language</td><td>"Back to the surface", "bakes the skin"</td><td>"Back to the wheel", "paints the skin"</td></tr>
+        <tr><td>Control and freedom</td><td>One way back; browser Back left the site; the dive could not be skipped</td><td>Eye, back link, <kbd>Esc</kbd> and browser Back all return; a tap ends the dive</td></tr>
+        <tr><td>Consistency</td><td>Tabs only scrolled; phones hid two</td><td>Real tabs, the same bar everywhere</td></tr>
+        <tr><td>Error prevention</td><td>Phone and Mac visitors learned late that it needs Windows</td><td>A notice on Install; download visibly off; limits shown first</td></tr>
+        <tr><td>Recognition over recall</td><td>One long page</td><td>Step cards with pictures, each linked to its station</td></tr>
+        <tr><td>Flexibility</td><td>No shortcuts or section links</td><td>Number keys, arrows, and links such as #install</td></tr>
+        <tr><td>Minimalism</td><td>Everything in one column</td><td>One subject per tab, cards, shorter lines</td></tr>
+        <tr><td>Error recovery</td><td>Without WebGL 2 the loading screen never left</td><td>The pages still work and say what to do</td></tr>
+        <tr><td>Help</td><td>None</td><td>Questions and controls, now part of How it works</td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+<section id="access" class="fresh">
+  <h2><span class="no"><span>Part 9</span></span>Phones and access</h2>
+  <div class="row r2 phones">
+    <figure>
+      <img src="img/phone-home.jpg" alt="The home screen on a phone: logo, five short tab names, the head in the lake and two buttons" loading="lazy">
+      <figcaption><b>Phone, home.</b> Shorter tab names, and buttons within reach of a thumb.</figcaption>
+    </figure>
+    <figure>
+      <img src="img/phone-how.jpg" alt="The How it works page on a phone, with large text and stacked cards" loading="lazy">
+      <figcaption><b>Phone, reading.</b> One column and bigger words.</figcaption>
+    </figure>
+  </div>
+  <p>Phones draw the world at 480p to 720p, depending on the device. The world file is roughly 23 MB against a target of under 10, which is a real wait on a slow connection. Before the final character went in, automated runs covered Edge and Firefox at seven screen sizes, down to 320 pixels wide. Safari was not tested.</p>
+  <p>The pages work without the 3D view, and the site says so if the graphics card gives up. Keyboard users can move between tabs and steps.</p>
+  <div class="da">
+    <h4>Devil's advocate: "You ignore the reduced-motion setting."</h4>
+    <p>Yes. An earlier build honoured it and skipped the opening. I changed that so everyone sees the introduction. <kbd>Esc</kbd> gets a keyboard user out, but nothing on screen says so, and a phone has no <kbd>Esc</kbd>. People set that preference for good reasons, and this is the first thing on the list below.</p>
+  </div>
+</section>
+<section id="face" class="fresh">
+  <h2><span class="no"><span>Part 10</span></span>The face inside</h2>
+  <p>The site was built before its resident was finished. The character went in on 25 December: fitted from seven reference pictures, starting from Face-Off 3D's free default head, then finished in Blender.</p>
+  <figure class="portrait-fig">
+      <img src="../img/final.jpg" alt="A studio portrait render of the 3D character: a clean-shaven young man with dark swept hair and one curl on the forehead" loading="lazy">
+      <figcaption><b>The website character, rendered in Cycles on 30 December.</b></figcaption>
+    </figure>
+</section>
+<section id="next" class="fresh">
+  <h2><span class="no"><span>Part 11</span></span>What I would fix next</h2>
+  <div class="tablewrap">
+    <table>
+      <thead><tr><th>Fix</th><th>Why</th></tr></thead>
+      <tbody>
+        <tr><td>Honour reduced motion, with a button to play the opening</td><td>The setting is a request and the site currently turns it down</td></tr>
+        <tr><td>A visible way to skip</td><td>Nobody should have to guess <kbd>Esc</kbd></td></tr>
+        <tr><td>Watch five people use it</td><td>Everything above is opinion until then</td></tr>
+        <tr><td>Shrink the world file</td><td>23 MB is a lot to ask of a phone</td></tr>
+        <tr><td>Test on Safari and a range of real phones</td><td>Automated desktop browsers are not phones</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p class="note">These are proposals. None of them is built yet.</p>
+</section>
+
+<p style="text-align:center">Written and designed by <strong>Gamal Sheridan</strong>.</p>
+<footer>
+  <p><b>Sources.</b> The site's design notes, mock-ups, heuristic check, change history and code, with screenshots of the live site taken on 30 December 2026.</p>
+  <p><b>Credits.</b> Falcon statue and sarcophagus: The Metropolitan Museum of Art, public domain. Trees, rock, bust and props: Poly Haven (CC0). Walking and diving motion: Mixamo. Starting head: MakeHuman (CC0).</p>
+  <p>Original website design, text and artwork © 2026 Gamal Sheridan.</p>
+</footer>
+</main>
+<script>
+(function(){
+  var bar=document.querySelector('.progress');
+  var links=[].slice.call(document.querySelectorAll('.rail a'));
+  var secs=links.map(function(a){return document.querySelector(a.getAttribute('href'));});
+  function tick(){
+    var h=document.documentElement;
+    bar.style.width=(100*h.scrollTop/Math.max(1,h.scrollHeight-h.clientHeight))+'%';
+    var on=-1;
+    secs.forEach(function(s,i){ if(s.getBoundingClientRect().top<h.clientHeight*0.4) on=i; });
+    links.forEach(function(a,i){ a.classList.toggle('on',i===on); });
+  }
+  addEventListener('scroll',tick,{passive:true}); addEventListener('resize',tick); tick();
+  addEventListener('beforeprint',function(){ document.querySelectorAll('details').forEach(function(d){d.open=true;}); });
+})();
+</script>
+</body>
+</html>

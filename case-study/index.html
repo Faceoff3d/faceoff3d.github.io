@@ -236,6 +236,7 @@ html,body{overflow-wrap:break-word}
     <li><a href="#out">Getting it out</a></li>
     <li><a href="#science">Testing my own claims</a></li>
     <li><a href="#results">Results</a></li>
+    <li><a href="#final">Final render</a></li>
     <li><a href="#web">The website</a></li>
     <li><a href="#lessons">What I learned</a></li>
     <li><a href="#next">What is still open</a></li>
@@ -251,7 +252,7 @@ html,body{overflow-wrap:break-word}
   <dl class="byline">
     <div><dt>By</dt><dd>Gamal Sheridan, multimedia specialist and creative technologist, Cairo</dd></div>
     <div><dt>My role</dt><dd>Product direction, testing, the final say on every face, and the face itself</dd></div>
-    <div><dt>Timeline</dt><dd>1 to 26 December 2026. Updated 27 December</dd></div>
+    <div><dt>Timeline</dt><dd>1 to 26 December 2026. Updated 30 December</dd></div>
     <div><dt>Built with</dt><dd>Blender 5.0, Python, MediaPipe, MakeHuman heads, Unreal 5.8, Godot 4, WebGL 2 for the website</dd></div>
   </dl>
   <div class="hero">
@@ -594,8 +595,29 @@ html,body{overflow-wrap:break-word}
   </figure>
 </section>
 
+<section id="final" class="fresh">
+  <h2><span class="no"><span>Chapter 10</span></span>The final render</h2>
+  <p class="lead">This is the face that lives on the website, rendered properly.</p>
+  <figure class="text">
+    <img src="img/final.jpg" alt="A studio portrait render of the 3D character: a clean-shaven young man with dark swept hair and one curl on the forehead" loading="lazy">
+    <figcaption><b>The final render, 30 December.</b> Blender's Cycles renderer with soft studio light from the front. The backdrop was added behind the render afterwards.</figcaption>
+  </figure>
+  <div class="row r2">
+    <figure>
+      <img src="img/ref-front.jpg" alt="The front reference picture: a young man with short curly hair and light stubble in a black T-shirt" loading="lazy">
+      <figcaption><b>The front reference picture.</b> An AI-made view of me, one of seven the head was fitted from.</figcaption>
+    </figure>
+    <figure>
+      <img src="img/final-crop.jpg" alt="The same front view from the final render, cropped to the same framing as the reference picture" loading="lazy">
+      <figcaption><b>The render, cropped to match.</b> The longer hair and the missing stubble are on purpose. Any other difference is the likeness still to be earned.</figcaption>
+    </figure>
+  </div>
+  <p>The head started as Face-Off 3D's free default, was fitted to the seven pictures, and was then finished in Blender with extra scripted work on the skin colour, eyes, nose, ears and hair. The add-on does not do that finishing on its own, so this is not what one click gives you.</p>
+  <p class="note">The last automated likeness judge, before the final colour pass, gave 7 out of 10. The final version has not been scored, and no panel of people has rated it.</p>
+</section>
+
 <section id="web" class="fresh">
-  <h2><span class="no"><span>Chapter 10</span></span>The website: giving the head somewhere to live</h2>
+  <h2><span class="no"><span>Chapter 11</span></span>The website: giving the head somewhere to live</h2>
   <div class="step">
     <div><b>What I tried</b><p>A walk-through world in the browser where the tool explains itself, one step at a time.</p></div>
     <div><b>What broke</b><p>The face, the download budget, the phone layout and, briefly, my own product name.</p></div>
@@ -655,10 +677,11 @@ html,body{overflow-wrap:break-word}
     <p>It does. An earlier build honoured that setting and skipped straight past. I changed it so everyone sees the introduction, because the introduction is the site. The Esc key or picking a tab gets you out of it, but nothing on screen tells you about Esc, and a phone has no Esc. That is a real accessibility cost, and people ask for less motion for good reasons. It is on the open list.</p>
   </div>
   <p class="note">The website's words follow the same rules as this document: no claim to be first or to beat anyone, and no promise of likeness that the tests do not support. It says plainly that the tool is a head start for an artist, not the finished job.</p>
+  <p><a href="website/index.html"><b>Read the UI and UX case study of the website</b></a>: the three art directions, the journey through the site, every screen, the controls and what I would fix next.</p>
 </section>
 
 <section id="lessons" class="fresh">
-  <h2><span class="no"><span>Chapter 11</span></span>What I learned</h2>
+  <h2><span class="no"><span>Chapter 12</span></span>What I learned</h2>
   <h3>What went well</h3>
   <ul>
     <li><b>Fresh reviewers beat proud builders.</b> A judge who has not seen the work in progress has no sunk cost to protect.</li>
@@ -688,7 +711,7 @@ html,body{overflow-wrap:break-word}
 </section>
 
 <section id="next">
-  <h2><span class="no"><span>Chapter 12</span></span>What is still open</h2>
+  <h2><span class="no"><span>Chapter 13</span></span>What is still open</h2>
   <p>I would rather tell you than pretend.</p>
   <div class="tablewrap">
     <table>
@@ -725,6 +748,7 @@ html,body{overflow-wrap:break-word}
           <tr><td>24 December</td><td>Website art directions, then the first build of the world</td></tr>
           <tr><td>25 December</td><td>New character goes into the website; sound, walk, dive, Uses and Creator pages</td></tr>
           <tr><td>26 December</td><td>Website live at faceoff3d.github.io; renamed Face-Off 3D; phone pass; automated end-to-end run scores 6 out of 10</td></tr>
+          <tr><td>30 December</td><td>Final Cycles render of the website character; separate case study of the website's design</td></tr>
         </tbody>
       </table>
     </div>
