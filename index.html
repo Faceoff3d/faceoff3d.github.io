@@ -15,7 +15,7 @@
 <meta name="author" content="Gamal Sheridan">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#e7d0da">
-<meta name="description" content="Face-Off 3D is a free add-on for Blender 5.0 that fits a 3D head to pictures of one person. Not released yet.">
+<meta name="description" content="Face-Off 3D is a free add-on for Blender 5.0 that fits a 3D head to pictures of one person. Free download for Windows.">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='15' fill='%23f3eef0'/%3E%3Ccircle cx='16' cy='16' r='8' fill='%234f8f8a'/%3E%3Ccircle cx='16' cy='16' r='3.6' fill='%23120c14'/%3E%3Ccircle cx='13' cy='13' r='1.6' fill='%23fff'/%3E%3C/svg%3E">
 <title>Face-Off 3D: from one picture to a moving person</title>
 <!-- ʕ•ᴥ•ʔ  THE MAKE-UP DEPARTMENT. Everything inside "style" is how things LOOK.
@@ -379,13 +379,13 @@
     <div id="banner" class="notice" role="alert" hidden></div>
 
     <section class="panel" id="sec-how" role="tabpanel" aria-labelledby="tab-how" hidden>
-      <span class="chip">Preview. Not released yet</span>
+      <span class="chip">Version 1.0. Free download</span>
       <h1>A face from pictures.</h1>
       <p class="lead">Face-Off 3D is a free add-on for Blender 5.0. It bends a ready-made 3D head until it matches pictures of one person, paints the skin from those pictures, and gets the result ready to animate.</p>
       <div class="actions">
         <button class="btn main" data-walk>Watch it in 3D</button>
         <button class="btn" data-go="uses">What you can make</button>
-        <button class="btn" data-go="install">What you need</button>
+        <button class="btn" data-go="install">Download</button>
         <button class="btn" data-go="creator">Meet the creator</button>
       </div>
       <h2>Eight steps</h2>
@@ -432,7 +432,7 @@
     </section>
 
     <section class="panel" id="sec-uses" role="tabpanel" aria-labelledby="tab-uses" hidden>
-      <span class="chip">Preview. Not released yet</span>
+      <span class="chip">Version 1.0. Free download</span>
       <h1>What will you make?</h1>
       <p class="lead">One or a few pictures of a person, and you have a head you can work with: fitted, painted and ready to move. Here is where that helps.</p>
       <ul class="grid uses">
@@ -473,7 +473,7 @@
         <li class="card"><h3>What it costs</h3><p>Nothing. Face-Off 3D is free and open source, under the GPL-3.0 licence.</p></li>
       </ul>
       <div class="actions">
-        <button class="btn main" data-go="install">Get ready to install</button>
+        <button class="btn main" data-go="install">Download Face-Off 3D</button>
         <button class="btn" data-walk>Watch it in 3D</button>
       </div>
     </section>
@@ -483,8 +483,14 @@
       <p class="lead">Version 1.0. One double-click installer for Windows. Face-Off 3D is free, under the GPL-3.0 licence.</p>
       <div class="notice" id="device" hidden></div>
       <div class="actions">
-        <button class="btn main" disabled>Download (coming soon)</button>
+        <a class="btn main" href="https://github.com/Faceoff3d/faceoff/releases/download/v1.0.0/Face-Off-3D-1.0.0-Windows.zip">Download for Windows (289 MB)</a>
+        <a class="btn" href="https://github.com/Faceoff3d/faceoff" target="_blank" rel="noopener">Source code</a>
         <button class="btn" data-go="how" data-to="questions">Questions</button>
+      </div>
+      <div class="card" style="margin-top:20px">
+        <p>Released 30 December 2026. The zip holds the installer, the add-on and a user guide. <a href="https://github.com/Faceoff3d/faceoff/releases/tag/v1.0.0" target="_blank" rel="noopener">Release notes</a>.</p>
+        <p class="soft" style="overflow-wrap:anywhere">SHA-256 of the zip: <code>34341112ab5f7fd993926544d7b8e143b2526fca2df81e6e2bb52acf9dc5acbe</code></p>
+        <p class="soft">The installer is not signed, so Windows may say “Windows protected your PC”. Choose <b>More info</b>, then <b>Run anyway</b>, if you trust the file. Use only pictures of yourself, or of people who agreed.</p>
       </div>
       <h2>What you need</h2>
       <ul class="card checks">
@@ -493,9 +499,9 @@
         <li><div><h3>Python 3.12</h3><p class="soft">If it is missing, the installer asks and then installs it.</p></div></li>
         <li><div><h3>An internet connection for the first setup</h3><p class="soft">It downloads a few hundred MB of Python packages, after asking.</p></div></li>
       </ul>
-      <h2>How it will go</h2>
+      <h2>How it goes</h2>
       <ol class="card checks numbered">
-        <li><div><h3>Close Blender and unzip the download</h3></div></li>
+        <li><div><h3>Download the zip, unzip all of it and close Blender</h3></div></li>
         <li><div><h3>Double-click “Install Face-Off.bat”</h3><p class="soft">It checks Blender and Python and tells you in plain words if something is missing.</p></div></li>
         <li><div><h3>Open Blender, point at the 3D view, press <kbd>Shift</kbd> <kbd>Q</kbd> then <kbd>A</kbd></h3></div></li>
       </ol>
@@ -563,7 +569,7 @@
       <p>Falcon statue and sarcophagus: The Metropolitan Museum of Art, public domain. Trees, rock, bust and props: Poly Haven (CC0). Eyeball surface: “Human Eye” from Grab3D (CC0). Walking and diving motion: Mixamo. The character shown was built from seven reference pictures, starting from Face-Off 3D's free default head and body and finished in Blender.</p>
       <p>This site sets no cookies and has no accounts or analytics; the company that hosts it may log visitors’ internet addresses. Blender is a trademark of the Blender Foundation; Face-Off 3D is not affiliated with it.</p>
       <p>Face-Off 3D 1.0, designed and made by <strong>Gamal Sheridan</strong>.</p>
-      <p>Face-Off 3D is free to use. The program is open source under GPL-3.0-or-later. Original website design, text and artwork © 2026 Gamal Sheridan.</p>
+      <p>Face-Off 3D is free to use. The program is <a href="https://github.com/Faceoff3d/faceoff" target="_blank" rel="noopener">open source</a> under GPL-3.0-or-later. Original website design, text and artwork © 2026 Gamal Sheridan.</p>
       <button class="back" data-go="creator">Meet the creator</button><br>
       <button class="back" data-home>‹ Back to the wheel</button>
     </footer>
